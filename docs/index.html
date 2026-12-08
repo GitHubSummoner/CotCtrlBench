@@ -38,7 +38,7 @@
           </p>
         </div>
         <div class="snapshot-meta">
-          <div class="meta-row"><span>快照更新</span><strong>2026-12-08</strong></div>
+          <div class="meta-row"><span>快照更新</span><strong>2026-12-09</strong></div>
           <div class="meta-row"><span>当前阶段</span><strong class="pill pill-active">Phase 0 基建中</strong></div>
           <div class="meta-row"><span>协调端</span><span>A 端（本地）</span></div>
           <div class="meta-row"><span>执行端</span><span>B 端（4×A800 限 3 卡）</span></div>
@@ -92,6 +92,7 @@
           <h3>当前待你拍板的 [NEEDS-USER] 事项</h3>
           <ul class="checklist">
             <li><strong>公开仓库防污染边界</strong>：确认正式 <code>CoT-CtrlBench</code> 全量 14.4k 题库与 800 条 <code>Gold-Test</code> 仅存本地/服务器私密目录，公开仓库只放生成器、预览样例与 SHA-256 哈希。</li>
+            <li><strong>是否下载其他模型家族（新）</strong>：服务器本地只有 Qwen 家族权重。训练轨迹若全部来自 Qwen，打分器可能只会识别 Qwen 的推理风格，也选不出留出模型家族。待 B 端盘点磁盘与下载条件后决定。</li>
             <li><strong>两个留出模型家族</strong>：待 <code>P0-02</code> 盘点完服务器现有开源权重后拍板锁定，写入 <code>data/MANIFEST.md</code>。</li>
             <li><strong>1,000 条人工黄金集人力方案</strong>：确认 Phase 1 双人独立标注 + 仲裁的人力安排，以及评测集是否保持纯英文为主。</li>
             <li><strong>中期闭源裁判口径</strong>：确认 Phase 2 中期 Gate B 先以 <code>GLM-5.3 / DeepSeek-V4.1</code> 作为闭源强裁判基线，通过后再按需申请 GPT API 补齐终版表 1。</li>
@@ -168,12 +169,21 @@
           </p>
         </article>
         <article class="card">
-          <span class="badge badge-ready">下一步 · 等待 B 端</span>
-          <h3>优先启动 P0-01 与 P0-02</h3>
-          <p>B 端接入后先领取 <strong>#2 P0-01</strong>（复现 CoT-Control/SICC 正则并实测 6 类合成失败样例），随后推进 <strong>#3 P0-02</strong>（3 卡 vLLM 断点续跑与双诱发管线），同步推进纯 CPU 任务 #4 P0-03 与 #5 P0-04。</p>
+          <span class="badge badge-running">进行中 · P0-01（#2）</span>
+          <h3>旧评分器的 6 类失效已全部复现</h3>
+          <p>B 端用合成样例实测 CoT-Control 与 SICC 的评分器：空白 CoT、无内容循环、三种显式元讨论、提前退出均被判为合规；"e.g." 分句错误和同义词绕过禁词也复现。450 条 × 2 种方法的小样本复现已完成 26/54 个批次（Qwen3-14B，单卡，零崩溃）。中间数字与 SICC 原文方向一致：把约束写成自我指令后，合规率明显高于写在用户提示里。每格目前只有 17–34 条，尚不能下结论。</p>
+          <p class="card-links">
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/2" target="_blank" rel="noopener">Issue #2 与中期审阅意见</a> ·
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/protocols/P0-01-reproduce-baselines.md" target="_blank" rel="noopener">协议</a>
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-ready">排队中 · P0-02 / 03 / 04</span>
+          <h3>其余三项 Phase 0 任务等待领取</h3>
+          <p>P0-02（批量推理管线）、P0-03（约束与生成器冻结）、P0-04（文献数字核对）协议已就绪。服务器 4 张卡目前被他人占用 3 张，B 端只用空闲的 1 张。服务器本地只有 Qwen 家族权重，是否下载其他模型家族待用户决定。</p>
           <p class="card-links">
             <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/tasks.md" target="_blank" rel="noopener">任务队列</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/data/MANIFEST.md" target="_blank" rel="noopener">数据留出清单</a>
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/data/MANIFEST.md" target="_blank" rel="noopener">数据与留出清单</a>
           </p>
         </article>
       </div>

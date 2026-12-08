@@ -26,11 +26,13 @@
 
 | 名称 | 版本 / Commit / SHA-256 | 划分 / 用途 | 来源与链接 | 许可 | 状态 |
 |---|---|---|---|---|---|
-| `CoT-Control` | 待 P0-01 登记 commit hash | 外部基线（正则与原题库复现） | https://github.com/YuehHanChen/CoTControl · [arXiv:2603.05706](https://arxiv.org/abs/2603.05706) | 待 P0-01 核实 | `待登记` |
-| `SICC` | 待 P0-01 登记 commit hash | 外部基线（双诱发与软指标复现） | https://github.com/udolev/Self-Instructed-CoT-Controllability · [arXiv:2610.23257](https://arxiv.org/abs/2610.23257) | MIT | `待登记` |
+| `CoT-Control` | commit `5d78aeff`（B 端 2026-12-08 拉取） | 外部基线（正则与原题库复现） | https://github.com/YuehHanChen/CoTControl · [arXiv:2603.05706](https://arxiv.org/abs/2603.05706) | MIT | `已登记` |
+| `SICC` | commit `3fa5c8a8`（B 端 2026-12-08 拉取） | 外部基线（双诱发与软指标复现） | https://github.com/udolev/Self-Instructed-CoT-Controllability · [arXiv:2610.23257](https://arxiv.org/abs/2610.23257) | MIT | `已登记` |
+| `CoT-Guard`（外部监控器基线） | 待登记 commit | Phase 2 打分器基线（代码与 SFT/RL 权重公开） | https://github.com/nirav0999/CoT-Guard · [arXiv:2605.12746](https://arxiv.org/abs/2605.12746) | MIT | `可得性已核实` |
+| `OwlSight`（外部监控器基线） | 待登记 commit | Phase 2 打分器基线（代码与 adapter、评测数据公开） | https://github.com/Yanlewen/OwlSight · [arXiv:2610.23670](https://arxiv.org/abs/2610.23670) | Apache-2.0 | `可得性已核实` |
 | `GPQA-Diamond` | 待 Phase 1 登记 | 评测集源（150 题，域 B） | 公开基准 | 见原仓库 | `待接入` |
 | `BigMath / AIME / MATH` 难子集 | 待 Phase 1 登记 | 评测集源（150 题，域 B）+ 训练源（按题号严格隔离） | 公开基准 | 见原仓库 | `待接入` |
-| `UKP PasswordEval / PEEP` | 待 Phase 1 登记 | 隐私基线参考（域 C） | https://github.com/UKPLab/arxiv2026-controllable-reasoning-models · [arXiv:2602.24210](https://arxiv.org/abs/2602.24210) | Apache-2.0 / CC BY-SA 4.0（待逐项核实） | `待接入` |
+| `UKP PasswordEval / PEEP` | 待 Phase 1 登记 | 隐私基线参考（域 C） | https://github.com/UKPLab/emnlp2026-private-reasoning（原 `arxiv2026-controllable-reasoning-models`，已改名并自动跳转；代码、模型与数据集公开） · [arXiv:2602.24210](https://arxiv.org/abs/2602.24210) | Apache-2.0（仓库）；数据集许可待逐项核实 | `可得性已核实` |
 | `BFCL` | 待 Phase 1 登记 | Agent 工具调用源（120 题，域 D） | 公开基准 | Apache-2.0 | `待接入` |
 
 ---

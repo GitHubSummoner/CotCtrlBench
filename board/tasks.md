@@ -1,9 +1,15 @@
 # 任务队列（Tasks Queue）
 
 - 当前阶段：**Phase 0（基建、规范冻结与基线复现）**
-- 更新日期：2026-12-08
+- 更新日期：2026-12-09
 - 协调通道：[Issue #1 — COORD: 协调通道](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)
 - 说明：本队列按初始化范围**仅包含 Phase 0 四项任务与 GATE-1 闸门**。Phase 1 及后续任务待 GATE-1 审阅通过并与用户同步后再建立。
+
+## 最近一次同步（2026-12-09 02:40 +0800）
+
+- **P0-01（#2）进行中**：B 端 `agent-b` 已领取。合成样例审计 S1–S6 六类失效全部复现；450 条 × 2 种方法的小样本复现完成 26/54 个批次，零崩溃、零重启，只占用 GPU3 单卡，API 调用 0 次。
+- **中期审阅结论**：继续执行。最终报告需补 4 项（Wilson 区间、畸形样本拆分、两条约束的 Prefill 组、本地裁判交叉核对），见 [#2 的审阅评论](https://github.com/GitHubSummoner/CotCtrlBench/issues/2#issuecomment-7526955796)。
+- **待用户决定**：服务器本地只有 Qwen 家族权重，是否下载其他模型家族（详见 Issue #2 中的 [QUESTION]）。
 
 ## 当前队列（Phase 0）
 
