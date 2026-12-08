@@ -1,1 +1,2 @@
 run_id,task_id,date_utc8,gpu_cards,gpu_hours,api_provider,api_model,api_calls,prompt_tokens,completion_tokens,est_cost_cny,cum_api_calls,notes
+P0-01-r1,P0-01,2026-12-09,1,6.4,local,none,0,0,0,0.0,0,全部本地推理（Qwen3-14B via vLLM 0.11.0），无 API 调用
