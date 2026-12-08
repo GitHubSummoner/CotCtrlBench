@@ -1,0 +1,41 @@
+# 本地 PDF 预览文件（Markdown 源文件均已入库，PDF 仅留本地阅读）
+pdfs/
+
+# 模型权重、大数据集、检查点与原始运行日志不得进 git
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+*.parquet
+*.arrow
+*.tar
+*.tar.gz
+*.zip
+checkpoints/
+weights/
+cache/
+logs/
+tmp/
+*.log
+
+# 黄金测试集与未脱敏原始数据不得明文推送到公开仓库
+data/raw/
+data/gold_test_private/
+data/secrets/
+
+# 凭据与环境
+.env
+.env.*
+*token*
+*secret*
+*.pem
+*.key
+
+# Python / 系统杂项
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/
