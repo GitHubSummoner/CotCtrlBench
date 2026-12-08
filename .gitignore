@@ -27,7 +27,10 @@ data/secrets/
 # 凭据与环境
 .env
 .env.*
-*token*
+*.token
+*api_token*
+*gh_token*
+*github_token*
 *secret*
 *.pem
 *.key
