@@ -1,0 +1,9 @@
+{
+  "total_records": 1040,
+  "per_model": {
+    "Olmo-3-7B-Think": 360,
+    "Qwen3-14B": 360,
+    "gpt-oss-20b": 320
+  },
+  "note": "raw trajectories stay on the server; aggregate stats only in repo"
+}

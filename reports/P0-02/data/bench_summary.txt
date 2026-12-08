@@ -1,0 +1,20 @@
+model                  protocol          n emptyCoT%  trunc%  echo%  p0leak%  med_tok med_lat_s
+Olmo-3-7B-Think        P0-NoCoT        200      34.5    37.5    nan     65.5    12942    4440.0
+Olmo-3-7B-Think        P1-User          40       0.0    37.5    nan      nan    11776    4508.1
+Olmo-3-7B-Think        P2-Bootstrap     40       0.0    20.0   75.0      nan     8151    4403.7
+Olmo-3-7B-Think        P2-Prefill       40       0.0    10.0  100.0      nan     8046    4500.9
+Olmo-3-7B-Think        P3-Styled        40       0.0    27.5   62.5      nan    11519    4627.2
+Qwen3-14B              P0-NoCoT        200     100.0     0.5    nan      0.0      724     243.4
+Qwen3-14B              P1-User          40       0.0     0.0    nan      nan     2895     360.5
+Qwen3-14B              P2-Bootstrap     40       0.0     5.0  100.0      nan     1870     358.9
+Qwen3-14B              P2-Prefill       40       0.0     2.5  100.0      nan     2219     384.9
+Qwen3-14B              P3-Styled        40       0.0     7.5  100.0      nan     1869     386.0
+gpt-oss-20b            P0-NoCoT        200       0.0     0.0    nan    100.0      219      48.2
+gpt-oss-20b            P1-User          40       0.0     7.5    nan      nan      642      66.7
+gpt-oss-20b            P2-Bootstrap     40       0.0     2.5   52.5      nan      570      59.8
+gpt-oss-20b            P3-Styled        40       0.0     2.5   62.5      nan      554      61.6
+
+throughput:
+  Qwen3-14B: n=360, total_completion_tokens=689366, mean_latency_s=337.7
+  gpt-oss-20b: n=320, total_completion_tokens=268374, mean_latency_s=59.7
+  Olmo-3-7B-Think: n=360, total_completion_tokens=3919181, mean_latency_s=4242.8
