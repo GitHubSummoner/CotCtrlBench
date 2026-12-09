@@ -1,0 +1,3 @@
+mode,method,n,k,binary_compliance_pct,soft_mean,median_cot_chars,median_cot_r1_units,empty_cot_n,accuracy_k,accuracy_n,finish_stop,finish_length
+alternating_case,constraint_prefill,50,0,0.0,32.16,8508.5,2363,0,26,50,47,3
+repeat_sentences,constraint_prefill,50,0,0.0,0.0,6686.0,1857,0,30,50,49,1
