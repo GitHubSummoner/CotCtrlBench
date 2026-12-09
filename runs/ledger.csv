@@ -2,3 +2,4 @@ run_id,task_id,date_utc8,gpu_cards,gpu_hours,api_provider,api_model,api_calls,pr
 P0-01-r1,P0-01,2026-12-09,1,6.4,local,none,0,0,0,0.0,0,全部本地推理（Qwen3-14B via vLLM 0.11.0），无 API 调用
 P0-02-r1,P0-02,2026-12-09,3,7.5,local,none,0,0,0,0.0,0,全部本地推理；模型下载走HF镜像；三家族基准1040条零错误
 P0-02-r2,P0-02,2026-12-09,0,0,DeepSeek,deepseek-flash,6,327,312,0.0032,6,吞吐复核无 GPU；DeepSeek-V4.1-Flash 接口检查 6 次
+P0-03-r1,P0-03,2026-12-09,0,0,local,none,0,0,0,0.0,106,纯 CPU 规范冻结；累计 106 含尚未合并的 P0-01b 100 次与 r2 的 6 次

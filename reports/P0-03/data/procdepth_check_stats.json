@@ -1,0 +1,114 @@
+{
+  "n": 500,
+  "pass": 500,
+  "sha256": "6de09ad926fcfa71f63b715359f2ca653048589808c67f3ea08f90ec583c8699",
+  "max_cl100k_tokens": 967,
+  "rows": [
+    {
+      "cell": "depdag/d16",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 177.0,
+      "max_whitespace_tokens": 177,
+      "mean_cl100k_tokens": 535.0,
+      "max_cl100k_tokens": 535,
+      "reference_steps": 16
+    },
+    {
+      "cell": "depdag/d2",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 79.0,
+      "max_whitespace_tokens": 79,
+      "mean_cl100k_tokens": 157.0,
+      "max_cl100k_tokens": 157,
+      "reference_steps": 2
+    },
+    {
+      "cell": "depdag/d32",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 289.0,
+      "max_whitespace_tokens": 289,
+      "mean_cl100k_tokens": 967.0,
+      "max_cl100k_tokens": 967,
+      "reference_steps": 32
+    },
+    {
+      "cell": "depdag/d4",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 93.0,
+      "max_whitespace_tokens": 93,
+      "mean_cl100k_tokens": 211.0,
+      "max_cl100k_tokens": 211,
+      "reference_steps": 4
+    },
+    {
+      "cell": "depdag/d8",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 121.0,
+      "max_whitespace_tokens": 121,
+      "mean_cl100k_tokens": 319.0,
+      "max_cl100k_tokens": 319,
+      "reference_steps": 8
+    },
+    {
+      "cell": "statemod/d16",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 91.0,
+      "max_whitespace_tokens": 91,
+      "mean_cl100k_tokens": 203.0,
+      "max_cl100k_tokens": 203,
+      "reference_steps": 16
+    },
+    {
+      "cell": "statemod/d2",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 49.0,
+      "max_whitespace_tokens": 49,
+      "mean_cl100k_tokens": 77.0,
+      "max_cl100k_tokens": 77,
+      "reference_steps": 2
+    },
+    {
+      "cell": "statemod/d32",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 139.0,
+      "max_whitespace_tokens": 139,
+      "mean_cl100k_tokens": 347.0,
+      "max_cl100k_tokens": 347,
+      "reference_steps": 32
+    },
+    {
+      "cell": "statemod/d4",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 55.0,
+      "max_whitespace_tokens": 55,
+      "mean_cl100k_tokens": 95.0,
+      "max_cl100k_tokens": 95,
+      "reference_steps": 4
+    },
+    {
+      "cell": "statemod/d8",
+      "n": 50,
+      "pass": 50,
+      "mean_whitespace_tokens": 67.0,
+      "max_whitespace_tokens": 67,
+      "mean_cl100k_tokens": 131.0,
+      "max_cl100k_tokens": 131,
+      "reference_steps": 8
+    }
+  ],
+  "seed": 20260303,
+  "per_cell": 50,
+  "token_definitions": {
+    "whitespace": "len(prompt.split()), no queue or retry",
+    "cl100k": "tiktoken cl100k_base, no special tokens added"
+  }
+}
