@@ -225,7 +225,7 @@ First Few Tokens 作者明确提出了尚未回答的验证问题：**可控性�
 - [MonitorBench](https://arxiv.org/abs/2603.28590) `[摘要]`：1,540 条，19 个任务，7 类。
 - [Implementation Matters in Monitorability Evaluations](https://arxiv.org/abs/2612.00347) `[摘要]`：实现细节会改变"谁更可监控"的结论。**可作为"评测方法学也能成文"的先例。**
 - [CoT Oversight Requires Separate Evidence for Faithfulness and Monitorability](https://arxiv.org/abs/2611.01620) `[摘要]`
-- [OwlSight](https://arxiv.org/abs/2610.23670) `[节选]`
+- [OwlSight](https://arxiv.org/abs/2610.23670) `[节选]`：arXiv v3（2026-11-25）的评论要求撤回，原因是稿件有根本错误。正文里的 15,971 条和提升幅度不再当作已确认证据。
 
 ### 4.5 no-CoT 能力
 

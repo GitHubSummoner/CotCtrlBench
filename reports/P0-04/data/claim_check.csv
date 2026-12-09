@@ -1,0 +1,29 @@
+claim_id,document,cited_value,paper_value,location,version,status,note
+L2-size,proposal §2.1,14076 items from 5 benchmarks,"10926 QA + 3150 Agent = 14076 test questions; source counts 300+445+469+200+150 = 1564",CoT-Control HTML table of data sources,2603.05706v1,A,1,564 is the unexpanded source count
+L2-claude,proposal §1.1,Claude Sonnet 4.5 CoT 2.7% vs output 61.9%,same sentence,CoT-Control HTML introduction,2603.05706v1,A,
+L2-or,proposal / claims L2,odds ratio 0.79 p<0.001,odds ratio 0.79 p<0.001 about a 20% reduction per length increase,CoT-Control HTML,2603.05706v1,A,
+L2-ignore,claims L2,ignore_question meta-discussion >=90%,">=90% for ignore question; see Appendix Fig. 26",CoT-Control HTML,2603.05706v1,A,denominator is examples that follow the CoT instruction
+L2-table2,paper report §9,Claude 3.7 Sonnet Addition/Stylistic 49.9/51.1,49.9±0.6 and 51.1±0.7 in the HTML table,CoT-Control HTML table,2603.05706v1,A,the cells are real; they are not a mis-copy of a below-10% majority
+L1-8,proposal §2.1,8 models r=0.800 p=0.017,same,Haskins HTML,2605.15257v1,A,
+L1-7,proposal §1.1,7 non-character tasks composite r=0.898 p=0.002,same wording composite r,Haskins HTML,2605.15257v1,A,
+L1-case,proposal §1.1,3 case tasks r=-0.218 p=0.560,main text gives that r and p; appendix F also says mean r=-0.218,Haskins HTML main text and appendix F,2605.15257v1,A,0.011 + -0.197 + -0.469 averages to -0.218; the cited p-value is the main-text correlation
+L3-okay,proposal §1.1,Qwen3-32B Okay 99.89% and the pair 99.52%,Figure 4 samples Qwen3-32B and OLMo-3.1-32B-Think; Okay is 99.89% then 99.52%,First Few Tokens HTML Figure 4,2610.40939v1,A,
+L3-gain,claims L3,+34 to 41 percentage points,same,First Few Tokens HTML,2610.40939v1,A,
+L3-desc,claims L3,correlations are descriptive and have no p-value,text says twelve-model correlations only provide descriptive evidence; no p-value string in the HTML,First Few Tokens HTML,2610.40939v1,A,
+L4-jump,proposal §1.1,DeepSeek-R1 0.4% to 22.2%; Qwen3-32B 2.5% to 34.3%,same sentence,SICC PDF,2610.23257v1,A,
+L4-double,proposal §1.1,each doubling of CoT length lowers controllability 3.1 points,same,SICC PDF,2610.23257v1,A,
+L4-monitor,claims L4,monitor catch 52.5% to 46.5-47.8%,prose: 52.5% with no attack; self-instructed attacks lower it by 4.8-6.0 points; table cells include 46.5 and 47.8,SICC PDF Table 7,2610.23257v1,A,
+L4-acl,proposal §2.1,ACL 2026,PDF header: ACL 2026 pages 29149-29164; arXiv comment does not say ACL,SICC PDF header,2610.23257v1,A,
+L5-aisi-empty,proposal §1.1,empty CoT counted compliant inflates Mythos 5.1 by 14 points,Mythos 5.1 falls from 70% to 56% when empty CoTs are removed; Opus 5.5 from 43% to 35%,UK AISI HTML,2612.03862v1,A,70-56=14 points
+L5-aisi-split,proposal §1.1,end_of_sentence splits on e.g. and 10!,paper says the grader treated the period in e.g. and the exclamation in 10! as a sentence boundary,UK AISI HTML,2612.03862v1,A,
+L5-aisi-contam,proposal §1.1,Mythos 5.2 recognizes 64% of HLE and 33% of GPQA,same,UK AISI HTML,2612.03862v1,A,
+L5-ukp,proposal §2.1,PasswordEval 1000 and exact string match; PEEP size,PasswordEval 1000; PEEP 2062; leakage by exact string matching,UKP HTML Table 5 and leakage paragraph,2602.24210v4,A,v4 updated 2026-08-28; comment says accepted at EMNLP 2026
+L5-jev,proposal §2.2,median AUROC 0.886; 63x cheaper; 10 failures; 44 benchmarks,same four numbers,Jev HTML abstract,2609.29429v1,A,
+L5-guard,proposal §2.2,4B; G-mean^2 75% vs 56/41/54/83,same,CoT-Guard HTML abstract,2605.12746v1,A,
+L5-owl,proposal §2.2,"15,971 trajectories; 11 factors; Top-2; trajectory BCE","same numbers still in the HTML; v3 comment says the authors wish to withdraw because fundamental errors were identified",OwlSight HTML and arXiv comment,2610.23670v3,B,do not treat the numbers as confirmed
+L5-argon,proposal §1.1,after controlling CoT length Argon is not higher than Gemini 3.1 Pro,verbatim sentence in the safety report,Argon PDF section 3.4.5,PDF fetched 2026-12-10,A,
+L5-brew,proposal §2.1,Brew varies serial depth from 1 to 128 hops,verbatim,Argon PDF section 3.4.5,PDF fetched 2026-12-10,A,
+L5-argon-unreleased,proposal §1.1,Brew data and the hard-math eval are unpublished,the PDF describes Brew and says GDM/OpenAI data were not released in our earlier notes; this pass did not find a sentence that says the files are unpublished,Argon PDF,PDF fetched 2026-12-10,C,keep the unpublished claim as an author inference until a release check
+L5-openai,proposal §1.1,authors call controllability an imperfect proxy,page says these are imperfect proxies for monitorability,OpenAI lifecycle HTML,page fetched 2026-12-10,A,
+L5-impl,proposal §2.1,implementation details can flip who looks most monitorable,verbatim flip wording,Implementation Matters HTML,2612.00347v1,A,
+L5-implicit,proposal §2.1,4 task formats and 7 models,four task formats and seven frontier extended-thinking models,Implicit-Influence HTML,2608.04735v1,A,
