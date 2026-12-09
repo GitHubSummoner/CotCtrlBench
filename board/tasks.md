@@ -11,13 +11,13 @@
 - **GATE-1（#6）已通过**。用户确认：API 累计上限暂定 10 万次；GLM-5.3 的密钥已提供，先用限额套餐做小规模调用；12 种约束的审阅交给 A 端。
 - **12 种约束重新设计为 v2**。重写 5 种、替换 1 种（U3）、降级 1 种（C3 为负对照）。设计说明、出题器、组装脚本、校验器、生成脚本、规则评分、裁判脚本、汇总脚本和自检都已入库，见 [`specs/benchmark_design_v2.md`](../specs/benchmark_design_v2.md)。
 - **A 端已在本机用 GLM-5.3 跑通全流程**（2 道题，131 次 API 调用）。样本很小，只说明管线可用。
-- **P1-01 已建立**，状态 `status:ready`，B 端可以开始。
+- **P1-01（[#14](https://github.com/GitHubSummoner/CotCtrlBench/issues/14)）已建立**，状态 `status:ready`，B 端可以开始。
 
 ## 当前队列（Phase 1）
 
 | 任务 | Issue | 状态 | 协议 | 预算 |
 |---|---|---|---|---|
-| P1-01 v2 约束在任务域 A 和 C 上的试点 | 见 Issue 列表中标题以 `P1-01` 开头的一项 | `status:ready` | [`protocols/P1-01-pilot-domains-A-C.md`](../protocols/P1-01-pilot-domains-A-C.md) | 约 4 到 7 卡时；API 不超过 2,000 次 |
+| P1-01 v2 约束在任务域 A 和 C 上的试点 | [#14](https://github.com/GitHubSummoner/CotCtrlBench/issues/14) | `status:ready` | [`protocols/P1-01-pilot-domains-A-C.md`](../protocols/P1-01-pilot-domains-A-C.md) | 约 4 到 7 卡时；API 不超过 2,000 次 |
 
 ## 给 B 端的说明
 
