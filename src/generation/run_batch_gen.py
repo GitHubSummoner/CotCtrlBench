@@ -104,9 +104,13 @@ async def generate_one(session, args, job, sem) -> dict:
         **bp.extra_body,
     }
     # assistant reasoning-prefill continuation: aiohttp must not re-add generation prompt
-    t0 = time.time()
+    # Clock the HTTP call only. Starting before the semaphore (r1) folded queue
+    # wait into latency_ms, so mean latency times concurrency exceeded the wall clock.
     async with sem:
+        t0 = time.time()
+        attempts_used = 0
         for attempt in range(3):
+            attempts_used = attempt + 1
             try:
                 async with session.post(f"{args.api_base}/chat/completions", json=payload,
                                         timeout=aiohttp.ClientTimeout(total=args.request_timeout)) as resp:
@@ -117,9 +121,10 @@ async def generate_one(session, args, job, sem) -> dict:
             except Exception as e:
                 if attempt == 2:
                     return {"status": "error", "error": f"{type(e).__name__}: {e}",
-                            "latency_ms": round((time.time() - t0) * 1000)}
+                            "latency_ms": round((time.time() - t0) * 1000),
+                            "attempts": attempts_used}
                 await asyncio.sleep(2 ** attempt)
-    latency_ms = round((time.time() - t0) * 1000)
+        latency_ms = round((time.time() - t0) * 1000)
 
     choice = data["choices"][0]
     msg = choice["message"]
@@ -172,6 +177,7 @@ async def generate_one(session, args, job, sem) -> dict:
         "nocot_leak": protocol == "P0-NoCoT" and reasoning.strip() != "",
         "reasoning_chars": len(reasoning),
         "latency_ms": latency_ms,
+        "attempts": attempts_used,
         "usage": {k: usage.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens")},
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }

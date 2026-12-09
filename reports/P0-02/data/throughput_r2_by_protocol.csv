@@ -1,0 +1,15 @@
+model,protocol,n,completion_tokens,tokens_per_request,card_wall_s,tokens_over_shared_wall
+Qwen3-14B,P0-NoCoT,200,158759,794,1158.9,137.0
+Qwen3-14B,P1-User,40,146815,3670,1158.9,126.7
+Qwen3-14B,P2-Bootstrap,40,122782,3070,1158.9,106.0
+Qwen3-14B,P2-Prefill,40,123497,3087,1158.9,106.6
+Qwen3-14B,P3-Styled,40,137513,3438,1158.9,118.7
+gpt-oss-20b,P0-NoCoT,200,50147,251,422.8,118.6
+gpt-oss-20b,P1-User,40,113491,2837,422.8,268.4
+gpt-oss-20b,P2-Bootstrap,40,47704,1193,422.8,112.8
+gpt-oss-20b,P3-Styled,40,57032,1426,422.8,134.9
+Olmo-3-7B-Think,P0-NoCoT,200,2366114,11831,8545.2,276.8
+Olmo-3-7B-Think,P1-User,40,455867,11397,8545.2,53.3
+Olmo-3-7B-Think,P2-Bootstrap,40,360340,9008,8545.2,42.2
+Olmo-3-7B-Think,P2-Prefill,40,334340,8358,8545.2,39.1
+Olmo-3-7B-Think,P3-Styled,40,402520,10063,8545.2,47.1

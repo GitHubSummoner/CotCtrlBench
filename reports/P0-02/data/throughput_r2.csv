@@ -1,0 +1,4 @@
+model,n,errors,enqueue_span_s,wall_enqueue_to_last_s,wall_first_to_last_completion_s,mean_queue_inclusive_latency_s,max_queue_inclusive_latency_s,latency_over_1200s,overlap_if_latency_treated_as_service,completion_tokens,tok_s,mean_service_s_if_32_busy
+Qwen3-14B,360,0,1.0,1158.9,1144.0,337.7,1158.8,0,104.9,689366,594.9,103.0
+gpt-oss-20b,320,0,1.0,422.8,418.0,59.7,422.7,0,45.2,268374,634.7,42.3
+Olmo-3-7B-Think,360,0,1.0,8545.2,8495.0,4242.8,8544.5,295,178.7,3919181,458.6,759.6
