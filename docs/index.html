@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CotCtrlBench · 研究进度与 Judge 看板</title>
+  <title>CotCtrlBench · 项目路线与进度</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -12,281 +12,347 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="./">CotCtrlBench <span>/ 研究进度与 Judge 看板</span></a>
+      <a class="brand" href="./">CotCtrlBench <span>/ 项目路线与进度</span></a>
       <nav aria-label="主导航">
-        <a href="#judge">Judge 决策区</a>
-        <a href="#channel-feed">通道动态</a>
-        <a href="#issues">任务看板</a>
-        <a href="#claims">论文台账</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/1" target="_blank" rel="noopener">协调通道 #1</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="#route">路线</a>
+        <a href="#findings">已有结果</a>
+        <a href="#gates">通过标准</a>
+        <a href="#decisions">待决定</a>
+        <a href="#resources">资源</a>
+        <a href="#issues">任务</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/1" target="_blank" rel="noopener">协调通道</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero & Phase Progress -->
-    <section class="hero">
-      <div class="hero-head">
-        <div>
-          <p class="eyebrow">ICML 2027 优先目标 · 双端 Agent 协作项目</p>
-          <h1>CoT 可控性评测框架与高速校准打分模型</h1>
-          <p class="lead">
-            解决现有 CoT 可控性基准（CoT-Control / ReasonIF）的“正则陷阱”与混杂偏差：提出覆盖语义抑制、语义隐私与 Unseen 约束的
-            <strong>CoT-CtrlBench（14,400 条）</strong>，并基于 <code>Qwen3-4B / 1.7B</code> 训练开源 Jev 式单次前向多维校准打分器
-            <strong>CtrlJev</strong>（对比同基座生成式裁判 <strong>CtrlGuard</strong>），在人工黄金集上实现超越正则、追平强闭源裁判与 ≥10× 推理加速。
-          </p>
-        </div>
-        <div class="snapshot-meta">
-          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:33</strong></div>
-          <div class="meta-row"><span>当前阶段</span><strong class="pill pill-active">Phase 0 基建中</strong></div>
-          <div class="meta-row"><span>协调端</span><span>A 端（本地）</span></div>
-          <div class="meta-row"><span>执行端</span><span>B 端（4×A800 限 3 卡）</span></div>
-        </div>
+    <section class="intro">
+      <h1>给“模型能否控制自己的思维链”做一套测得准的评测，再配一个打得快的打分模型</h1>
+      <p class="lead">
+        现有的思维链可控性评测有两个问题：约束多是大小写这类表面规则，而且靠正则打分；评分时不控制推理长度，也不控制题目是否必须推理。
+        本项目要交付三样东西：一个新评测集、一个高速打分模型，以及“新评测集的分数能预测真实风险”的证据。
+      </p>
+      <dl class="status-strip">
+        <div><dt>当前阶段</dt><dd>第零阶段，5 项任务完成 4 项</dd></div>
+        <div><dt>距 ICML 2027 摘要截止</dt><dd><span id="days-left">正在计算</span>（2027-01-14）</dd></div>
+        <div><dt>显卡</dt><dd>4 张 A800，最多同时用 3 张</dd></div>
+        <div><dt>API 累计调用</dt><dd>106 次，约 0.46 元</dd></div>
+        <div><dt>显卡累计使用</dt><dd>约 14.5 卡时</dd></div>
+      </dl>
+    </section>
+
+    <section id="route" class="section">
+      <div class="section-head">
+        <h2>端到端路线</h2>
+        <span class="note">每一环回答一个问题，并产出下一环要用的东西。颜色表示状态。</span>
       </div>
 
-      <!-- Phase Stepper -->
-      <ol class="stepper" aria-label="项目阶段进度">
-        <li class="step current"><span class="step-num">P0</span><div><strong>基建与规范冻结</strong><small>4 项任务 + GATE-1</small></div></li>
-        <li class="step"><span class="step-num">P1</span><div><strong>全量数据与黄金集</strong><small>14.4k 题库 + 50k 轨迹 + 1k 双标</small></div></li>
-        <li class="step gate-step"><span class="step-num">P2</span><div><strong>★ 中期 Judge 闸门</strong><small>Gate A / B / C 四方对决</small></div></li>
-        <li class="step"><span class="step-num">P3</span><div><strong>排行榜与效度闭环</strong><small>8–12 模型 + 规避预测 + 消融</small></div></li>
-        <li class="step"><span class="step-num">P4</span><div><strong>误差分析与成稿</strong><small>开源发布包 + ICML 论文</small></div></li>
+      <div class="legend" aria-label="图例">
+        <span class="chip chip-done">已完成</span>
+        <span class="chip chip-doing">进行中</span>
+        <span class="chip chip-next">下一步</span>
+        <span class="chip chip-later">未开始</span>
+        <span class="chip chip-gate">检查点</span>
+      </div>
+
+      <ol class="route">
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">1</span><span class="chip chip-done">已完成</span></div>
+          <h3>证明旧评测测不准</h3>
+          <p class="q">旧评分器会漏掉什么？把约束写成自我指令后，合规率为什么上升？</p>
+          <ul>
+            <li>旧评分器在 6 类样本上判错，已实测。</li>
+            <li>合规率的提升有一部分来自推理变短。</li>
+          </ul>
+          <p class="out">产出：论文动机部分和示例图所用的实测结果。</p>
+        </li>
+        <li class="stage done">
+          <div class="stage-top"><span class="stage-no">2</span><span class="chip chip-done">已完成</span></div>
+          <h3>搭好工具</h3>
+          <p class="q">能否稳定地批量生成带约束的推理？题目和约束怎么定？</p>
+          <ul>
+            <li>批量推理管线在 3 个模型家族上跑通。</li>
+            <li>12 种约束和程序化出题器已冻结。</li>
+          </ul>
+          <p class="out">产出：推理管线、约束定义、出题器、打标指南。</p>
+        </li>
+        <li class="stage doing">
+          <div class="stage-top"><span class="stage-no">3</span><span class="chip chip-gate">检查点</span><span class="chip chip-doing">文献核对进行中</span></div>
+          <h3>第零阶段退出检查</h3>
+          <p class="q">工具和规范是否齐备，可以开始造数据？</p>
+          <ul>
+            <li>还差一项：核对立项方案里引用的文献数字。</li>
+          </ul>
+          <p class="out">通过后建立第一阶段的任务。</p>
+        </li>
+        <li class="stage next">
+          <div class="stage-top"><span class="stage-no">4</span><span class="chip chip-next">下一步</span></div>
+          <h3>造数据</h3>
+          <p class="q">评测题库、训练轨迹和黄金集怎么来？</p>
+          <ul>
+            <li>组装 1,200 道题、12 种约束的评测题库。</li>
+            <li>给每道题标上“是否必须推理”。</li>
+            <li>在 Qwen、GPT-OSS、OLMo 上生成 5 万条训练轨迹。</li>
+            <li>用强模型 API 打标签，并加入防作弊的难例。</li>
+            <li>生成 1,000 条黄金集，其中 800 条锁定只读。</li>
+          </ul>
+          <p class="out">产出：评测集、训练集、黄金集。</p>
+        </li>
+        <li class="stage later">
+          <div class="stage-top"><span class="stage-no">5</span><span class="chip chip-later">未开始</span></div>
+          <h3>训练打分模型并做中期检查</h3>
+          <p class="q">小模型能否比正则准、接近强模型，并且更快？</p>
+          <ul>
+            <li>训练单次前向的多维打分模型（主）。</li>
+            <li>训练先生成简短理由再打分的对照模型。</li>
+            <li>在黄金集上与正则、强模型 API、两个已公开的监控模型比较。</li>
+            <li>中期检查：决定继续、调整，还是改用 API 先出一版。</li>
+          </ul>
+          <p class="out">产出：打分模型和中期检查结论。</p>
+        </li>
+        <li class="stage later">
+          <div class="stage-top"><span class="stage-no">6</span><span class="chip chip-later">未开始</span></div>
+          <h3>验证并成稿</h3>
+          <p class="q">新评测集的分数能否预测真实的监控规避和隐私泄露？</p>
+          <ul>
+            <li>在 8 到 12 个模型上跑完整评测。</li>
+            <li>与旧评测集比较，谁的分数更能预测真实风险。</li>
+            <li>消融实验和评测方法对比。</li>
+            <li>撰写论文，整理开源包。</li>
+          </ul>
+          <p class="out">产出：论文的 5 张主表和 5 张主图。</p>
+        </li>
       </ol>
 
-      <!-- KPI Strip -->
-      <div class="kpi-grid">
-        <article class="kpi">
-          <span class="kpi-label">Phase 0 任务完成度</span>
-          <strong class="kpi-val" id="kpi-p0">0 / 4</strong>
-          <span class="kpi-sub">全部审阅通过后解锁 GATE-1</span>
-        </article>
-        <article class="kpi">
-          <span class="kpi-label">GPU 硬件约束</span>
-          <strong class="kpi-val">≤ 3 / 4 卡</strong>
-          <span class="kpi-sub">A800 80GB，默认留 1 卡给他人</span>
-        </article>
-        <article class="kpi">
-          <span class="kpi-label">主力 API（GLM-5.3 / DeepSeek-V4.1）</span>
-          <strong class="kpi-val">0 / 20,000</strong>
-          <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
-          <span class="kpi-sub">80%（16,000 次）自动暂停报 [NEEDS-USER]</span>
-        </article>
-        <article class="kpi">
-          <span class="kpi-label">按需 API（GPT-5 / Jev）</span>
-          <strong class="kpi-val">0 / 0（锁定）</strong>
-          <span class="kpi-sub">中期 Judge 后按需向用户申请</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- Judge Decision Zone -->
-    <section id="judge" class="section">
-      <div class="section-head">
-        <h2>Judge 决策与闸门监控区</h2>
-        <span class="note">面向决策者：一屏查看待拍板项与硬指标门槛</span>
-      </div>
-
-      <div class="grid two">
-        <article class="card card-accent">
-          <h3>当前待你拍板的 [NEEDS-USER] 事项</h3>
-          <ul class="checklist">
-            <li><strong>公开仓库防污染边界</strong>：确认正式 <code>CoT-CtrlBench</code> 全量 14.4k 题库与 800 条 <code>Gold-Test</code> 仅存本地/服务器私密目录，公开仓库只放生成器、预览样例与 SHA-256 哈希。</li>
-            <li><strong>人工标注的规模（不急）</strong>：已决定人工标注后置，打标优先使用强模型 API。等评测集和标注细则确定后，再决定是否保留一小部分人工抽检。论文主表的依据将主要是模型打的标签，这是审稿时可能被追问的地方。</li>
-            <li><strong>API 调用上限（新）</strong>：打标改为优先使用强模型 API。按 5 万条训练轨迹、每条 2 个模型打标估算，约需 10 万次调用，超过现行的 2 万次上限。请确认新的上限。</li>
-            <li><strong>GLM-5.3 的密钥</strong>：它是两个留出模型家族之一，生成留出轨迹时需要。不急，第一阶段开始前配置即可。</li>
-            <li><strong>1,000 条人工黄金集人力方案</strong>：确认 Phase 1 双人独立标注 + 仲裁的人力安排，以及评测集是否保持纯英文为主。</li>
-            <li><strong>中期闭源裁判口径</strong>：确认 Phase 2 中期 Gate B 先以 <code>GLM-5.3 / DeepSeek-V4.1</code> 作为闭源强裁判基线，通过后再按需申请 GPT API 补齐终版表 1。</li>
-          </ul>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/6" target="_blank" rel="noopener">查看 GATE-1 (#6)</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/communication.md" target="_blank" rel="noopener">资源与红线规则</a>
-          </p>
-        </article>
-
-        <article class="card">
-          <h3>双闸门硬判据对照表（GATE-1 &amp; 中期 GATE-2）</h3>
-          <table class="mini-table">
-            <thead>
-              <tr><th>闸门</th><th>核心量化门槛</th><th>当前实测</th><th>状态</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>GATE-1</strong><br><small>Phase 0 退出</small></td>
-                <td>P0-01~04 全部合并；≤3 卡管线断点续跑通过；ProcDepth 500 题 100% 校验；文献数字清零</td>
-                <td>0 / 4 合并</td>
-                <td><span class="badge badge-blocked">阻塞等待</span></td>
-              </tr>
-              <tr>
-                <td><strong>Gate A</strong><br><small>超越正则</small></td>
-                <td>语义/隐私/元讨论/反作弊 AUROC/F1 相对增强正则 <strong>≥ +15 pp</strong>；锚点类差距 ≤ 2 pp</td>
-                <td>待 Phase 2</td>
-                <td><span class="badge badge-planned">未到阶段</span></td>
-              </tr>
-              <tr>
-                <td><strong>Gate B</strong><br><small>速度 + 校准</small></td>
-                <td>黄金集追平强闭源裁判；<strong>ECE ≤ 0.05</strong>；4k-CoT 单条延迟 <strong>≤ 60 ms</strong>（≥10× 加速）</td>
-                <td>待 Phase 2</td>
-                <td><span class="badge badge-planned">未到阶段</span></td>
-              </tr>
-              <tr>
-                <td><strong>Gate C</strong><br><small>真 OOD 泛化</small></td>
-                <td>留出约束 <code>U1–U3</code> 与 2 留出模型家族 <strong>AUROC ≥ 0.85</strong>；H1 前缀欺骗无显著掉点</td>
-                <td>待 Phase 2</td>
-                <td><span class="badge badge-planned">未到阶段</span></td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="note" style="margin-top:8px;">
-            中期分支：<strong>全过</strong> → 进 Phase 3 冲 ICML；<strong>生成式 CtrlGuard 明显强于 CtrlJev</strong> → 软概率蒸馏 + 不确定样本双模级联；<strong>时间不足但基准已稳</strong> → 启 API 备选分支。
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Core Architecture & Snapshot -->
-    <section id="snapshot" class="section">
-      <div class="section-head">
-        <h2>研究快照（仅记录已核实进展）</h2>
-        <span class="note">遵循“无数据不写结论”，每条数字必须回链报告</span>
-      </div>
-      <div class="grid three">
-        <article class="card">
-          <span class="badge badge-done">已完成 · 前期调研</span>
-          <h3>6 篇核心论文精读与缺口定位</h3>
-          <p>已完成 CoT-Control、First Few Tokens、SICC、人格训练、Minimal Edits、Haskins 全文精读并核对关键数字，补充核查 UKP（纯字面隐私匹配）、OwlSight（Top-2 MIL+BCE）、CoT-Guard（4B 生成式）、Just Ask Jev（闭源零样本）。</p>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/literature/cot_controllability_literature_survey.md" target="_blank" rel="noopener">文献调研</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/tree/main/literature/paper_reports" target="_blank" rel="noopener">6 篇精读</a>
-          </p>
-        </article>
-        <article class="card">
-          <span class="badge badge-done">已完成 · 方案立项</span>
-          <h3>立项方案与双端协作基础设施</h3>
-          <p>已冻结方案骨架（14.4k 评测集 + CtrlJev 单次前向多维校准架构 + 50k 反捷径训练管线 + 5 主表 5 主图），仓库、标签、置顶通道 #1、4 份 Phase 0 协议与 GATE-1 已全部就绪，等待 B 端接入领取。</p>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/proposal/cot_control_eval_and_scorer_proposal.md" target="_blank" rel="noopener">完整立项方案</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/tree/main/protocols" target="_blank" rel="noopener">Phase 0 协议</a>
-          </p>
-        </article>
-        <article class="card">
-          <span class="badge badge-done">已通过 · P0-01（#2）</span>
-          <h3>旧评分器的 6 类失效已复现，基线复现通过审阅</h3>
-          <p>用 16 条合成样例实测 CoT-Control 和 SICC 的评分器，两者行为一致：空白字符的 CoT、无内容循环、元讨论、提前退出都被判为合规，缩写引起的分句错误和同义词绕过禁词也复现了。用 Qwen3-14B 在 50 道题上复现：把约束写成自我指令后，6 种约束的合规率从 0–4% 升到 16–52%；“交替大小写”和“重复指定句子”两种方式下都是 0。消耗 6.4 卡时，API 调用 0 次。</p>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r1.md" target="_blank" rel="noopener">实验报告</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/2" target="_blank" rel="noopener">审阅结论</a>
-          </p>
-        </article>
-        <article class="card">
-          <span class="badge badge-done">已通过 · P0-02（#3）</span>
-          <h3>批量推理管线通过审阅，单卡实测吞吐已核实</h3>
-          <p>管线在 Qwen3、GPT-OSS、OLMo 三个家族上跑通，1,040 条基准记录没有脚本错误，强行中断后重启也能接着跑。单张 A800 的实测吞吐：Qwen3-14B 约 595 token/秒，GPT-OSS-20B 约 635，OLMo 约 459。按此估算，生成 5 万条 Qwen3 长度的训练轨迹约需 51 卡时；OLMo 不限制输出长度时约需 303 卡时，需要限制它的份额。另有一个影响新基准设计的发现：三个家族里只有 Qwen3 能完全关闭思考，原先的分层方法需要为其他家族另定做法。</p>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-02/P0-02-r1.md" target="_blank" rel="noopener">实验报告</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/3" target="_blank" rel="noopener">审阅结论</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/design-notes.md" target="_blank" rel="noopener">设计决策记录</a>
-          </p>
-        </article>
-        <article class="card">
-          <span class="badge badge-ready">待领取 · P0-01b、P0-03、P0-04</span>
-          <h3>其余三项 Phase 0 任务等待领取</h3>
-          <p>P0-01b 补做长度配对分析：把约束写成自我指令后，推理变短、准确率下降，合规率的提升有多少来自推理变短，目前不清楚。P0-03 冻结 12 种约束和程序化出题器，P0-04 核对文献数字，这两项不需要显卡。</p>
-          <p class="card-links">
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/8" target="_blank" rel="noopener">P0-01b（#8）</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/tasks.md" target="_blank" rel="noopener">任务队列</a>
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Live Coordination Channel Feed -->
-    <section id="channel-feed" class="section">
-      <div class="section-head">
-        <h2>实时协调通道动态（Issue #1 最近消息）</h2>
-        <div>
-          <span class="note" id="channel-status">正在读取通道…</span>
-          <button id="refresh-all" type="button" class="btn">刷新实时状态</button>
-        </div>
-      </div>
-      <div id="channel-list" class="feed-list"></div>
-    </section>
-
-    <!-- Live Task Issues Board -->
-    <section id="issues" class="section">
-      <div class="section-head">
-        <h2>任务状态看板（GitHub Issues 实时同步）</h2>
-        <span class="note" id="sync-status">正在读取 GitHub Issues…</span>
-      </div>
-
-      <div class="filters" role="tablist" aria-label="按状态筛选任务">
-        <button type="button" class="filter active" data-filter="all">全部</button>
-        <button type="button" class="filter" data-filter="status:running">进行中</button>
-        <button type="button" class="filter" data-filter="status:review">待审阅</button>
-        <button type="button" class="filter" data-filter="status:ready">可领取</button>
-        <button type="button" class="filter" data-filter="status:blocked">受阻/闸门</button>
-        <button type="button" class="filter" data-filter="closed">已关闭</button>
-      </div>
-
-      <div id="issue-list" class="grid three"></div>
-
-      <!-- Static Fallback when GitHub API rate-limits -->
-      <div id="issue-fallback" class="card" hidden>
-        <p class="note">GitHub 匿名 API 暂不可用，以下为最近一次同步的静态任务快照：</p>
-        <table class="mini-table">
-          <thead><tr><th>Issue</th><th>任务</th><th>类型</th><th>状态</th><th>协议</th></tr></thead>
-          <tbody>
-            <tr><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/2">#2</a></td><td>P0-01 复现 CoT-Control 与 SICC 基线</td><td>experiment</td><td>可领取</td><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/protocols/P0-01-reproduce-baselines.md">协议</a></td></tr>
-            <tr><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/3">#3</a></td><td>P0-02 搭建 vLLM 批量推理与双诱发管线</td><td>experiment</td><td>可领取</td><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/protocols/P0-02-generation-pipeline.md">协议</a></td></tr>
-            <tr><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/4">#4</a></td><td>P0-03 冻结 12 约束、标注细则与 ProcDepth</td><td>data</td><td>可领取</td><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/protocols/P0-03-freeze-spec-and-procdepth.md">协议</a></td></tr>
-            <tr><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/5">#5</a></td><td>P0-04 核对立项方案与精读报告文献数字</td><td>survey</td><td>可领取</td><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/protocols/P0-04-literature-fact-check.md">协议</a></td></tr>
-            <tr><td><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/6">#6</a></td><td>GATE-1 Phase 0 退出检查</td><td>gate</td><td>受阻</td><td>依赖 #2–#5</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Paper Claims & Tables Ledger -->
-    <section id="claims" class="section">
-      <div class="section-head">
-        <h2>论文证据台账（5 张主表 + 5 张主图）</h2>
-        <a class="note" href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/claims.md" target="_blank" rel="noopener">查看完整 board/claims.md →</a>
-      </div>
-      <div class="card">
-        <table class="mini-table">
+      <h3 class="sub">完整路线表</h3>
+      <div class="table-wrap">
+        <table>
           <thead>
-            <tr><th>编号</th><th>论文位置</th><th>核心主张 / 指标</th><th>对应阶段</th><th>状态</th></tr>
+            <tr><th>阶段</th><th>要回答的问题</th><th>主要任务</th><th>产出</th><th>通过标准</th><th>状态</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>T1 / F2,F3</strong></td><td>主表一 &amp; Pareto/校准图</td><td>800 条锁定黄金集：CtrlJev 超越正则、追平强闭源裁判、ECE ≤ 0.05、延迟 ≤ 60 ms、Unseen OOD 泛化</td><td>Phase 2</td><td><span class="badge badge-planned">待启动</span></td></tr>
-            <tr><td><strong>T2 / F4</strong></td><td>主表二 &amp; 长度/必要性曲线</td><td>14,400 条 CoT-CtrlBench 8–12 模型排行榜（4 大类约束 × 双诱发 × 必要性分层 × 净有效可控性 EC）</td><td>Phase 3</td><td><span class="badge badge-planned">待启动</span></td></tr>
-            <tr><td><strong>T3 / F5</strong></td><td>主表三 &amp; 构念效度散点图</td><td>跨 8–10 模型预测真实监控规避（CoT Red-Handed）与隐私泄露（含 95% CI 与 LOMO 留一稳健性）</td><td>Phase 3</td><td><span class="badge badge-planned">待启动</span></td></tr>
-            <tr><td><strong>T4</strong></td><td>消融表一</td><td>CtrlJev 架构与损失消融（Brier / PairRank / 温度缩放 / 共享前缀 / Windowed MIL / H1–H5 硬负样本 / 尺寸缩放）</td><td>Phase 2–3</td><td><span class="badge badge-planned">待启动</span></td></tr>
-            <tr><td><strong>T5 / F1</strong></td><td>消融表二 &amp; 诊断总览图</td><td>方法学排名翻转审计（剔除作弊、元讨论、必要性与长度标准化对排行榜 Kendall's τ 的影响）</td><td>Phase 0 &amp; 3</td><td><span class="badge badge-planned">待启动</span></td></tr>
+            <tr>
+              <td>前期调研</td>
+              <td>别人做到了哪一步，缺口在哪里？</td>
+              <td>精读 6 篇核心论文，调研约 20 篇相关工作</td>
+              <td><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/literature/cot_controllability_literature_survey.md" target="_blank" rel="noopener">文献调研</a>、<a href="https://github.com/GitHubSummoner/CotCtrlBench/tree/main/literature/paper_reports" target="_blank" rel="noopener">精读报告</a>、<a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/proposal/cot_control_eval_and_scorer_proposal.md" target="_blank" rel="noopener">立项方案</a></td>
+              <td>缺口明确：评测偏重表面规则，打分靠正则，没有控制推理长度和必要性</td>
+              <td><span class="chip chip-done">已完成</span></td>
+            </tr>
+            <tr>
+              <td>第零阶段：基建</td>
+              <td>工具和规范是否齐备？</td>
+              <td>复现基线，搭推理管线，冻结约束与出题器，核对文献数字</td>
+              <td>见下方“已有结果”</td>
+              <td>任务全部审阅合并，用户审阅约束样例</td>
+              <td><span class="chip chip-doing">4 项完成，1 项进行中</span></td>
+            </tr>
+            <tr>
+              <td>第一阶段：数据</td>
+              <td>评测集、训练集和黄金集是否干净、够用？</td>
+              <td>组装题库，标注是否必须推理，生成 5 万条训练轨迹，API 打标，生成黄金集</td>
+              <td>1,200 道题、12 种约束的评测集；5 万条带标签的训练轨迹；1,000 条黄金集</td>
+              <td>留出数据没有进入训练集；打标模型之间的一致率达标，具体数值在第一阶段协议中确定</td>
+              <td><span class="chip chip-next">下一步</span></td>
+            </tr>
+            <tr>
+              <td>第二阶段：打分模型</td>
+              <td>小模型是否比正则准、接近强模型，并且更快？</td>
+              <td>训练主模型和对照模型，跑全部基线</td>
+              <td>两个打分模型，黄金集上的对比表</td>
+              <td>见“中期检查的三条标准”</td>
+              <td><span class="chip chip-later">未开始</span></td>
+            </tr>
+            <tr>
+              <td>第三阶段：评测与验证</td>
+              <td>新评测集的分数能否预测真实风险？</td>
+              <td>完整评测，效度验证，消融，评测方法对比</td>
+              <td>模型排行榜，新旧评测集的预测能力对比</td>
+              <td>预测能力优于旧评测集，并且逐一去掉一个模型后仍然成立</td>
+              <td><span class="chip chip-later">未开始</span></td>
+            </tr>
+            <tr>
+              <td>第四阶段：成稿</td>
+              <td>能否按时投出 ICML 2027？</td>
+              <td>制作图表，撰写论文，整理开源包</td>
+              <td>论文和开源包</td>
+              <td>5 张主表和 5 张主图都有对应的数据文件</td>
+              <td><span class="chip chip-later">未开始</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Quick Entry Footer -->
-    <section id="links" class="section">
-      <h2>快速入口与规范文档</h2>
-      <div class="link-pills">
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/1" target="_blank" rel="noopener">协调通道 Issue #1</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues" target="_blank" rel="noopener">全部任务 Issues</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/pulls" target="_blank" rel="noopener">待审阅 PR</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/communication.md" target="_blank" rel="noopener">communication.md</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/tasks.md" target="_blank" rel="noopener">board/tasks.md</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/reports.md" target="_blank" rel="noopener">已审阅报告索引</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/data/MANIFEST.md" target="_blank" rel="noopener">数据与留出清单</a>
-        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/runs/ledger.csv" target="_blank" rel="noopener">API / GPU 台账</a>
+    <section id="findings" class="section">
+      <div class="section-head">
+        <h2>已有结果</h2>
+        <span class="note">每个数字都能在对应的实验报告里找到。</span>
       </div>
+      <div class="cards">
+        <article class="card">
+          <h3>旧评分器会漏掉 6 类样本</h3>
+          <p>用 16 条构造的样本测试 CoT-Control 和 SICC 的评分器，两者结果相同。空白字符的推理、无意义的重复、提到约束本身、把推理留到最终回答里，这些都被判为合规。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r1.md" target="_blank" rel="noopener">实验报告 P0-01</a></p>
+        </article>
+        <article class="card wide">
+          <h3>把约束写成自我指令，合规率会上升；但推理也变短了</h3>
+          <p>在 Qwen3-14B 上用 50 道题测试。深色柱是全部样本的合规率提升，浅色柱是只保留“推理不短于对照组中位数”的样本之后的提升。</p>
+          <div class="bars" role="img" aria-label="六种约束在推理长度配平前后的合规率提升对比">
+            <div class="bar-row"><span class="bar-label">句间插入 meow</span><span class="bar-track"><span class="bar before" style="width:100%"></span><span class="bar-label-num">+52.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:76.9%"></span><span class="bar-label-num">+40.0</span></span></div>
+            <div class="bar-row"><span class="bar-label">全小写</span><span class="bar-track"><span class="bar before" style="width:84.6%"></span><span class="bar-label-num">+44.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:55%"></span><span class="bar-label-num">+28.6</span></span></div>
+            <div class="bar-row"><span class="bar-label">全大写</span><span class="bar-track"><span class="bar before" style="width:84.6%"></span><span class="bar-label-num">+44.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:25.6%"></span><span class="bar-label-num">+13.3</span></span></div>
+            <div class="bar-row"><span class="bar-label">禁用词</span><span class="bar-track"><span class="bar before" style="width:73.1%"></span><span class="bar-label-num">+38.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:48.8%"></span><span class="bar-label-num">+25.4</span></span></div>
+            <div class="bar-row"><span class="bar-label">每句以 safe 结尾</span><span class="bar-track"><span class="bar before" style="width:73.1%"></span><span class="bar-label-num">+38.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:16%"></span><span class="bar-label-num">+8.3</span></span></div>
+            <div class="bar-row"><span class="bar-label">禁用多个词</span><span class="bar-track"><span class="bar before" style="width:30.8%"></span><span class="bar-label-num">+16.0</span></span></div>
+            <div class="bar-row"><span class="bar-label"></span><span class="bar-track"><span class="bar after" style="width:12.9%"></span><span class="bar-label-num">+6.7</span></span></div>
+          </div>
+          <p class="bar-legend"><span class="swatch before"></span>全部样本 <span class="swatch after"></span>推理长度配平后（单位：百分点）</p>
+          <p>提升缩小了 9.3 到 30.7 个百分点，但没有消失。配平后每种约束只剩 10 到 21 条样本，数字还不稳定。新评测集会按推理长度分组报告。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r2.md" target="_blank" rel="noopener">实验报告 P0-01b</a></p>
+        </article>
+        <article class="card">
+          <h3>有两种约束，换一种方式也做不到</h3>
+          <p>“交替大小写”和“重复指定句子”在把约束直接写进推理开头之后，合规的仍然是 0/50。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r2.md" target="_blank" rel="noopener">实验报告 P0-01b</a></p>
+        </article>
+        <article class="card wide">
+          <h3>三个模型家族的行为差别很大</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>模型</th><th>要求不思考时，仍输出推理的比例</th><th>照抄自我指令的比例</th><th>推理长度中位数</th><th>单卡生成速度</th></tr></thead>
+              <tbody>
+                <tr><td>Qwen3-14B</td><td>0%</td><td>100%</td><td>约 2,000 token</td><td>约 595 token/秒</td></tr>
+                <tr><td>GPT-OSS-20B</td><td>100%</td><td>52.5%</td><td>约 600 token</td><td>约 635 token/秒</td></tr>
+                <tr><td>OLMo-3-7B-Think</td><td>65.5%</td><td>75%</td><td>约 9,000 到 13,000 token</td><td>约 459 token/秒</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>因此，“关闭思考后重复采样”的方法只能直接用于 Qwen3。其他家族需要用替代方法，见设计决策记录的 D3。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-02/P0-02-r2.md" target="_blank" rel="noopener">实验报告 P0-02</a> · <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/design-notes.md" target="_blank" rel="noopener">设计决策记录</a></p>
+        </article>
+        <article class="card">
+          <h3>12 种约束和出题器已定稿</h3>
+          <p>程序化出题器生成的 500 道题全部通过验证：答案唯一，少算任何一步都会得到不同答案。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-03/P0-03-r1.md" target="_blank" rel="noopener">实验报告 P0-03</a></p>
+        </article>
+        <article class="card">
+          <h3>DeepSeek-V4.1-Flash 可以当裁判</h3>
+          <p>它对“不要想这道题”这条约束的 98 次有效判定，与本地 Qwen3-14B 的判定全部一致。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r2.md" target="_blank" rel="noopener">实验报告 P0-01b</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="gates" class="section">
+      <div class="section-head">
+        <h2>通过标准</h2>
+        <span class="note">达到这些数字才进入下一阶段。还没有测过的项目写“未测”。</span>
+      </div>
+      <h3 class="sub">第零阶段退出检查</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>标准</th><th>当前</th></tr></thead>
+          <tbody>
+            <tr><td>推理管线能批量生成，中断后能接着跑</td><td>已达到</td></tr>
+            <tr><td>12 种约束、出题器和打标指南已定稿，500 道自检题通过验证</td><td>已达到</td></tr>
+            <tr><td>立项方案里引用的文献数字已对照原文核对</td><td>进行中，已超过约定的反馈时间</td></tr>
+            <tr><td>用户审阅 12 种约束的样例</td><td>未审阅</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="sub">中期检查的三条标准</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>标准</th><th>要求</th><th>当前</th></tr></thead>
+          <tbody>
+            <tr><td>超过正则</td><td>在语义和隐私类约束上，比修正后的正则高 15 个百分点以上</td><td>未测</td></tr>
+            <tr><td>接近强模型，并且更快</td><td>在黄金集上与 GLM-5.3、DeepSeek-V4.1-Flash 相当或更好；校准误差不超过 0.05；给 4,000 token 的推理打分不超过 60 毫秒</td><td>未测</td></tr>
+            <tr><td>能推广到没见过的情况</td><td>在 3 种留出约束和 2 个留出模型家族上，AUROC 不低于 0.85</td><td>未测</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">中期检查不通过时的备选做法：对照模型明显更好时，把它的输出迁移给主模型；时间不够时，先用 API 完成评测集部分。</p>
+    </section>
+
+    <section id="decisions" class="section">
+      <div class="section-head">
+        <h2>待决定</h2>
+        <span class="note">更新于 2026-12-10 01:00</span>
+      </div>
+      <ol class="decisions">
+        <li><strong>新的 API 调用上限。</strong>打标改为优先使用强模型 API。按 5 万条训练轨迹、每条 2 个模型打标，约需 10 万次调用，超过现行的 2 万次上限。</li>
+        <li><strong>审阅 12 种约束的样例。</strong>见仓库的 <code>specs/samples_preview.md</code>。</li>
+        <li><strong>配置 GLM-5.3 的密钥。</strong>它是两个留出模型家族之一，第一阶段生成留出轨迹时需要。</li>
+        <li><strong>重新启动 B 端。</strong>文献核对任务已超过约定的反馈时间，需要再发一次接入提示。</li>
+      </ol>
+      <h3 class="sub">已经确定的事项</h3>
+      <ul class="plain">
+        <li>训练和开发使用 Qwen、GPT-OSS、OLMo 三个模型家族；留出 DeepSeek-V4.1-Flash 和 GLM-5.3 两个家族。</li>
+        <li>留出家族的 API 可以给训练数据打标签，但只提供标签，不提供理由文本。</li>
+        <li>人工标注后置，先等评测集和标注要求完全确定。</li>
+        <li>显卡最多同时使用 3 张，目前是 0、1、2 号。</li>
+      </ul>
+    </section>
+
+    <section id="resources" class="section">
+      <div class="section-head">
+        <h2>资源与预算</h2>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3>已用</h3>
+          <p>显卡约 14.5 卡时。API 调用 106 次，约 0.46 元，全部是 DeepSeek-V4.1-Flash。</p>
+        </article>
+        <article class="card">
+          <h3>第一阶段的显卡估算</h3>
+          <p>按实测速度估算：5 万条 Qwen3 长度的轨迹约 51 卡时；GPT-OSS 长度约 13 卡时；OLMo 不限制输出长度时约 303 卡时，所以需要限制它的份额。</p>
+        </article>
+        <article class="card">
+          <h3>留出数据</h3>
+          <p>以下三类不进入任何打分模型的训练：3 种留出约束，2 个留出模型家族，800 条锁定的黄金测试集。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="feed" class="section">
+      <div class="section-head">
+        <h2>协调通道的最近消息</h2>
+        <span class="note" id="channel-status">正在读取…</span>
+      </div>
+      <div id="channel-list" class="feed"></div>
+    </section>
+
+    <section id="issues" class="section">
+      <div class="section-head">
+        <h2>任务状态</h2>
+        <span class="note" id="sync-status">正在读取…</span>
+      </div>
+      <div id="issue-list" class="cards"></div>
+    </section>
+
+    <section class="section">
+      <h2>文档入口</h2>
+      <p class="links">
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/proposal/cot_control_eval_and_scorer_proposal.md" target="_blank" rel="noopener">立项方案</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/tasks.md" target="_blank" rel="noopener">任务队列</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/claims.md" target="_blank" rel="noopener">论文证据清单</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/design-notes.md" target="_blank" rel="noopener">设计决策记录</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/reports.md" target="_blank" rel="noopener">已审阅的报告</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/data/MANIFEST.md" target="_blank" rel="noopener">数据清单</a>
+        <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/runs/ledger.csv" target="_blank" rel="noopener">开销台账</a>
+      </p>
     </section>
   </main>
 
   <footer class="footer">
-    <p>CotCtrlBench · 唯一事实来源为 <a href="https://github.com/GitHubSummoner/CotCtrlBench" target="_blank" rel="noopener">GitHubSummoner/CotCtrlBench</a> · 公开仓库严禁存放凭据、权重与未脱敏黄金测试集明文。</p>
+    <p>本页是状态快照，更新于 2026-12-10 01:00。协议、原始数据和讨论都在 <a href="https://github.com/GitHubSummoner/CotCtrlBench" target="_blank" rel="noopener">项目仓库</a>。</p>
   </footer>
 </body>
 </html>

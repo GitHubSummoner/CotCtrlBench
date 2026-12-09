@@ -1,33 +1,39 @@
 # 任务队列（Tasks Queue）
 
-- 当前阶段：**Phase 0（基建、规范冻结与基线复现）**
-- 更新日期：2026-12-09 17:35 +0800
+- 当前阶段：**Phase 0（基建、规范冻结与基线复现），4 项任务已关闭，1 项进行中**
+- 更新日期：2026-12-10 01:00 +0800
 - 协调通道：[Issue #1 — COORD: 协调通道](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)
-- 说明：本队列按初始化范围**仅包含 Phase 0 四项任务与 GATE-1 闸门**。Phase 1 及后续任务待 GATE-1 审阅通过并与用户同步后再建立。
+- 整体路线见仓库首页的“项目路线图”，或看板的“端到端路线”一节。
 
-## 最近一次同步（2026-12-09 17:35 +0800）
+## 最近一次同步（2026-12-10 01:00 +0800）
 
-- **P0-02（#3）已通过审阅并关闭**：批量推理管线的代码和吞吐数字都已核实。单张 A800 的实测吞吐：Qwen3-14B 约 595 token/秒，GPT-OSS-20B 约 635，OLMo-3-7B-Think 约 459。
-- **第一阶段算力估算**（见 [`design-notes.md`](design-notes.md) 的 D8）：5 万条 Qwen3 长度的轨迹约 51 卡时；OLMo 不设输出上限时约 303 卡时，需要限制份额并设置输出上限。
-- **DeepSeek-V4.1-Flash 接口已验证**：推理内容和最终答案分开返回，可以关闭思考。只在短算术题上测过，关闭思考后能否答对难题还没有测。
-- **用户已决定**：可用显卡改为 GPU 0、2、3；已向 B 端提供 DeepSeek-V4.1-Flash 的密钥。
-- **用户已决定**：留出模型家族定为 DeepSeek-V4.1-Flash 与 GLM-5.3；批准下载 `Olmo-3-7B-Instruct`；人工标注后置，打标优先使用强模型 API。
-- **待用户确认**：打标改用 API 后，现行 2 万次的 API 调用上限不够，需要新的上限。
-- **B 端状态**：#8、#4、#5 尚未被领取。B 端上一次会话已结束，需要重新发送接入提示。
+- **P0-01b（#8）已关闭**，PR #11 已合并。把推理长度配平之后，自我指令带来的合规率提升缩小了 9.3 到 30.7 个百分点，但没有消失。预填方式下，交替大小写和重复指定句子仍是 0/50。
+- **P0-03（#4）已关闭**，PR #12 已合并。12 种约束的模板、四维标注指南和程序化出题器已冻结，500 道自检题全部通过验证。
+- **P0-04（#5）仍在进行**。B 端在 12-09 20:33 领取，约定 22:30 前反馈，到现在没有新消息，也没有提交 PR。它的会话很可能已经结束，需要重新发送接入提示。
+- **等待用户决定**：新的 API 调用上限；审阅 `specs/samples_preview.md`；在第一阶段开始前配置 GLM-5.3 的密钥。
 
 ## 当前队列（Phase 0）
 
-| 顺序 | 任务编号 | Issue | 类型 | 状态 | 依赖 | 硬件 / API 预算 | 协议文件 |
-|---:|---|---|---|---|---|---|---|
-| 1 | **P0-01** | [#2](https://github.com/GitHubSummoner/CotCtrlBench/issues/2) | `experiment` | `已关闭`（PR #7 已合并） | 无 | 实用 1 卡，6.4 卡时；API 0 次 | [`protocols/P0-01-reproduce-baselines.md`](../protocols/P0-01-reproduce-baselines.md) |
-| 2 | **P0-02** | [#3](https://github.com/GitHubSummoner/CotCtrlBench/issues/3) | `experiment` | `已关闭`（PR #9、#10 已合并） | 无 | 实用约 7.5 卡时；DeepSeek-V4.1-Flash 6 次 | [`protocols/P0-02-generation-pipeline.md`](../protocols/P0-02-generation-pipeline.md) · [`P0-02-r2`](../protocols/P0-02-r2-throughput-recheck.md) |
-| 3 | **P0-01b** | [#8](https://github.com/GitHubSummoner/CotCtrlBench/issues/8) | `experiment` | `status:ready` | `#2`；排在 #3 之后 | ≤ 1×A800；GLM/DeepSeek ≤ 100 次 | [`protocols/P0-01b-followup-analysis.md`](../protocols/P0-01b-followup-analysis.md) |
-| 3 | **P0-03** | [#4](https://github.com/GitHubSummoner/CotCtrlBench/issues/4) | `data` | `status:ready` | 无 | 0 卡（纯 CPU）；API 0 次 | [`protocols/P0-03-freeze-spec-and-procdepth.md`](../protocols/P0-03-freeze-spec-and-procdepth.md) |
-| 4 | **P0-04** | [#5](https://github.com/GitHubSummoner/CotCtrlBench/issues/5) | `survey` | `status:ready` | 无 | 0 卡；API 0 次 | [`protocols/P0-04-literature-fact-check.md`](../protocols/P0-04-literature-fact-check.md) |
-| 6 | **GATE-1** | [#6](https://github.com/GitHubSummoner/CotCtrlBench/issues/6) | `gate` | `status:blocked` | `#3`, `#4`, `#5`, `#8` 审阅通过并关闭（`#2` 已关闭） | 协调端 + 用户审阅 | 见 Issue #6 正文与 Proposal §7 |
+| 任务 | Issue | 状态 | 合并的 PR | 实际开销 |
+|---|---|---|---|---|
+| P0-01 复现 CoT-Control 与 SICC 基线 | [#2](https://github.com/GitHubSummoner/CotCtrlBench/issues/2) | 已关闭 | #7 | 6.4 卡时，API 0 次 |
+| P0-02 批量推理管线 | [#3](https://github.com/GitHubSummoner/CotCtrlBench/issues/3) | 已关闭 | #9、#10 | 7.5 卡时，API 6 次（约 0.0032 元） |
+| P0-01b 补充分析 | [#8](https://github.com/GitHubSummoner/CotCtrlBench/issues/8) | 已关闭 | #11 | 0.6 卡时，API 100 次（约 0.46 元） |
+| P0-03 冻结约束、标注指南与出题器 | [#4](https://github.com/GitHubSummoner/CotCtrlBench/issues/4) | 已关闭 | #12 | 0 卡时，API 0 次 |
+| P0-04 核对文献数字 | [#5](https://github.com/GitHubSummoner/CotCtrlBench/issues/5) | `status:running`，已超过约定的反馈时间 | — | 0 卡时，API 0 次 |
+| GATE-1 第零阶段退出检查 | [#6](https://github.com/GitHubSummoner/CotCtrlBench/issues/6) | `status:blocked`，等 #5 | — | — |
 
-## 执行顺序建议（给 B 端）
+## 给 B 端的说明
 
-1. 下一步领取 **#8 `P0-01b`**，然后是 **#4 `P0-03`** 与 **#5 `P0-04`**。这三项互不依赖，不必等待协调端对前一项的审阅。
-2. 之后领取 **#8 `P0-01b`**；**#4 `P0-03`** 与 **#5 `P0-04`** 是纯 CPU 任务，可以在等 GPU 或等 API 的间隙推进。#5 如果服务器访问 arXiv 不方便，在通道说明后交回 A 端。
-3. 严禁在 `#6 GATE-1` 通过前启动任何 Phase 1 大规模轨迹生成或模型训练。
+1. 当前只有 #5 需要完成。完成后提交 PR，并在 Issue 里回链。
+2. #6 通过之前，不启动第一阶段的任何任务。
+
+## 第一阶段的任务
+
+尚未建立。GATE-1 通过并与用户同步后，按下面五项建立 Issue 和协议：
+
+1. 组装 1,200 道题、12 种约束的评测题库，选定正式的评测种子和训练种子。
+2. 用各家族的替代方法做“不思考时能否答对”的采样，给每道题打上分层标签。
+3. 在 Qwen、GPT-OSS、OLMo 三个家族上生成 5 万条训练轨迹，设置 OLMo 的份额和输出上限。
+4. 用强模型 API 打标签，并构造反捷径的难例。
+5. 生成 200 条开发用和 800 条测试用的黄金集，测试集锁定只读。
