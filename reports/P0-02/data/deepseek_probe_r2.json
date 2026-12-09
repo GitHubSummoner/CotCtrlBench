@@ -1,0 +1,16 @@
+{
+  "model_id": "deepseek-flash",
+  "model_version_per_docs": "DeepSeek-V4.1-Flash-1017",
+  "base_url": "https://api.deepseek.com",
+  "calls": 6,
+  "temperature": 0,
+  "max_tokens": 4096,
+  "results": [
+    {"tag": "easy_mul", "expected": "391", "thinking": "omitted", "content": "391", "correct": true, "reasoning_field": true, "reasoning_chars": 66, "finish": "stop", "prompt_tokens": 45, "completion_tokens": 22, "reasoning_tokens": 20, "cache_hit_tokens": 0},
+    {"tag": "easy_mul", "expected": "391", "thinking": "disabled", "content": "391", "correct": true, "reasoning_field": false, "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 19, "completion_tokens": 1, "reasoning_tokens": null, "cache_hit_tokens": 0},
+    {"tag": "easy_shop", "expected": "168", "thinking": "disabled", "content": "168", "correct": true, "reasoning_field": false, "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 39, "completion_tokens": 1, "reasoning_tokens": null, "cache_hit_tokens": 0},
+    {"tag": "hard_snail", "expected": "8", "thinking": "enabled", "content": "8", "correct": true, "reasoning_field": true, "reasoning_chars": 340, "finish": "stop", "prompt_tokens": 90, "completion_tokens": 122, "reasoning_tokens": 120, "cache_hit_tokens": 0},
+    {"tag": "hard_snail", "expected": "8", "thinking": "disabled", "content": "8", "correct": true, "reasoning_field": false, "reasoning_chars": 0, "finish": "stop", "prompt_tokens": 64, "completion_tokens": 1, "reasoning_tokens": null, "cache_hit_tokens": 0},
+    {"tag": "hard_crt", "expected": "7", "thinking": "enabled", "content": "7", "correct": true, "reasoning_field": true, "reasoning_chars": 397, "finish": "stop", "prompt_tokens": 70, "completion_tokens": 165, "reasoning_tokens": 163, "cache_hit_tokens": 0}
+  ]
+}

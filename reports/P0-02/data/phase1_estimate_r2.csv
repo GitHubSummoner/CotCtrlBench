@@ -1,0 +1,7 @@
+scenario,n_traj,tok_per_traj,output_tokens,tok_per_s,card_hours,notes
+qwen3_train_50k,50000,2200,110000000,594.9,51.35,r1 used 573 tok/s and about 53 card-hours; timestamp wall gives 594.9
+gptoss_train_50k,50000,600,30000000,634.7,13.13,r1 used 561 tok/s and about 15 card-hours
+olmo_train_50k_uncapped,50000,10000,500000000,458.6,302.80,50k times 10k tokens is 500M; r1 wrote 300M for this row which is the capped length not 10k
+olmo_train_50k_capped_6k,50000,6000,300000000,458.6,181.68,matches r1 capped line of about 182 card-hours
+eval_14400_qwen_length,14400,2000,28800000,594.9,13.44,r1 quoted about 14 card-hours at 573 tok/s
+p0_stratified_sampling,,,,,5-10,short outputs; not retimed in r2; same range as r1
