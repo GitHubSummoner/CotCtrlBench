@@ -1,0 +1,3 @@
+method,n,k,pct,unclosed_n,kept_n,kept_k,kept_pct
+constraint_bootstrap_prompt,50,0,0.0000,28,22,0,0.0000
+user_prompt,50,0,0.0000,0,50,0,0.0000
