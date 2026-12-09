@@ -71,7 +71,7 @@
 | **正则 + GPT-5-mini / 5.4** (CoT-Control / UK AISI) | [arXiv:2603.05706](https://arxiv.org/abs/2603.05706) · [arXiv:2612.03862](https://arxiv.org/abs/2612.03862) | 规则 + 闭源 API | 规则 / 自回归 | 0/1 或文本 | 无训练 | CoT 可控性 | 规则漏检语义与作弊；闭源 API 昂贵、慢、版本漂移 |
 | **Just Ask Jev** (Guo et al., RLCDAlignBench) | [arXiv:2609.29429](https://arxiv.org/abs/2609.29429) · [GitHub](https://github.com/sumleo/RLCDAlignBench) | TypeSafe `jev-1.13.0`（**闭源不可微调**） | 非自回归 System-1 单次前向 | 多问题校准概率 | 官方闭源 RLCD（仅零样本评测） | 10 类通用对齐失败（非 CoT 控制） | 本文在其启发下构建**开源可微调**的 Jev 式多维长 CoT 打分器，并将其作为零样本 API 基线直接对比 |
 | **CoT-Guard** (Diwan et al.) | [arXiv:2605.12746](https://arxiv.org/abs/2605.12746) | 4B 开源模型 | **自回归生成式** | 二值监控判定（G-mean²） | SFT 蒸馏 + 难例 RL | 仅代码生成中的隐藏目标监控 | 仅单维二值、需自回归解码、不做可控性四维连续评分与校准；本文路线 2.1 吸收其 SFT+RL 作为精度对照 |
-| **OwlSight** (Yan et al.) | [arXiv:2610.23670](https://arxiv.org/abs/2610.23670) | Qwen 家族微调（15,971 轨迹） | 窗级编码 + Top-2 MIL 池化 | 单 Factor 二值概率 | 轨迹级纯 BCE 损失 | 通用 CoT 监控（11 类 Factor） | 仅单 Factor 二值 + 纯 BCE，不预测连续合规度、不做四维并行共享前向、不优化 Brier/ECE 校准、不做反作弊与可控性评测 |
+| **OwlSight** (Yan et al.) | [arXiv:2610.23670](https://arxiv.org/abs/2610.23670) | Qwen 家族微调（15,971 轨迹；v3 仍可见，但作者已要求撤回） | 窗级编码 + Top-2 MIL 池化 | 单 Factor 二值概率 | 轨迹级纯 BCE 损失 | 通用 CoT 监控（11 类 Factor） | 2026-11-25 的 v3 评论写：作者希望撤回，因为稿件有根本错误。15,971 与提升幅度不再当作已确认证据。见 `reports/P0-04/P0-04-r1.md` |
 | **本文 `CtrlJev` (2.2) & `CtrlGuard` (2.1)** | — | **完全开源**（`Qwen3-1.7B/4B` 基座） | **单次前向多头** vs **同基座生成式** | **一次输出 4 维校准分**（连续合规 + 泄露 + 元讨论 + 退化） | **BCE + Brier + PairRank + 温度缩放**（及 SFT+RL 对照） | CoT 可控性 + 隐私泄露 + 反作弊 | 首次把 Jev 式校准决策引入长 CoT 可控性评测；同时提供速度最优（CtrlJev）与精度上限（CtrlGuard）两档开源模型 |
 
 ### 2.3 四大审稿质疑预判与化解策略
