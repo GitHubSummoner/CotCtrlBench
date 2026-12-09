@@ -4,6 +4,7 @@
 
 - **进度看板（GitHub Pages）**：https://githubsummoner.github.io/CotCtrlBench/
 - **实时协调通道**：[Issue #1 — COORD: 协调通道](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)
+- **v2 管线使用说明**：[`USAGE.md`](USAGE.md)（文件一览、完整流程的命令、常见情况）
 - **项目立项方案**：[`proposal/cot_control_eval_and_scorer_proposal.md`](proposal/cot_control_eval_and_scorer_proposal.md)
 - **前期文献调研与 6 篇精读**：[`literature/cot_controllability_literature_survey.md`](literature/cot_controllability_literature_survey.md) · [`literature/paper_reports/`](literature/paper_reports/)
 
@@ -44,6 +45,8 @@ flowchart LR
 |---|---|
 | `AGENTS.md` | B 端（GPU 执行端）进入仓库后的操作规则 |
 | `communication.md` | 两端通信协议、硬件与 API 预算边界、数据留出硬规则 |
+| `USAGE.md` | v2 管线的使用说明 |
+| `config/api_env.example` | 密钥环境变量文件的模板（不含任何密钥） |
 | `board/tasks.md` | 当前阶段任务队列、依赖与闸门状态 |
 | `board/claims.md` | 论文 5 张主表 + 5 张主图的证据台账 |
 | `board/reports.md` | 已审阅实验报告索引 |

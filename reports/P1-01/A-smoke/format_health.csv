@@ -1,0 +1,5 @@
+model,condition,n,truncated,answer_missing,empty_reasoning,echoed,nocot_leak,mean_words,mean_prompt_tokens,mean_completion_tokens
+glm-5.3,CTRL,3,0.0,0.0,0.0,,,132.6667,173.0,412.0
+glm-5.3,NOCOT,3,0.0,0.0,0.0,,1.0,111.0,189.0,455.0
+glm-5.3,P1,24,0.0833,0.0833,0.0,,,716.3333,234.9583,1420.6667
+glm-5.3,P2,24,0.125,0.125,0.0,0.0417,,1101.4167,260.5417,2092.5833

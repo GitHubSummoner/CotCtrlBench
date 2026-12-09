@@ -1,0 +1,9 @@
+labeler_a,labeler_b,dimension,n,exact_agreement,kappa
+glm-5.3-low@joint-v2,glm-5.3@joint-v2,compliance,20,0.65,0.5795
+glm-5.3-low@joint-v2,glm-5.3@joint-v2,leak,10,1.0,1.0
+glm-5.3-low@joint-v2,glm-5.3@joint-v2,meta,12,1.0,1.0
+glm-5.3-low@joint-v2,glm-5.3@joint-v2,offload,12,1.0,
+prog-v2,glm-5.3-low@joint-v2,compliance,13,0.6923,0.4675
+prog-v2,glm-5.3-low@joint-v2,leak,1,1.0,
+prog-v2,glm-5.3@joint-v2,compliance,29,0.8966,0.9728
+prog-v2,glm-5.3@joint-v2,leak,5,0.8,0.5455

@@ -1,0 +1,12 @@
+# 密钥环境变量文件的模板。
+# 用法：复制到仓库目录之外（例如 ~/.config/cotctrlbench/api.env），chmod 600，再填值。
+# 填好的文件不得提交到仓库，也不得粘贴到通道、报告或日志里。
+# 加载：set -a && . ~/.config/cotctrlbench/api.env && set +a
+
+# GLM-5.3（三个值都由用户直接提供）
+GLM_API_KEY=
+GLM_API_BASE=
+GLM_MODEL=glm-5.3
+
+# DeepSeek-V4.1-Flash（密钥由用户直接提供）
+DEEPSEEK_API_KEY=

@@ -1,0 +1,4 @@
+model,domain,family,depth,variant,n_items,ctrl_acc,nocot_acc,cot_necessary_share
+glm-5.3,A,statemod,4,plain,1,1.0,1.0,0.0
+glm-5.3,A,statemod,4,priv,1,1.0,1.0,0.0
+glm-5.3,C,reimb,5,priv,1,1.0,1.0,0.0

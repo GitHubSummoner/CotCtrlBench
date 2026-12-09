@@ -1,6 +1,6 @@
 # 执行端规则（AGENTS.md）
 
-进入仓库后，先读 [`communication.md`](communication.md)、[`board/tasks.md`](board/tasks.md)、[`proposal/cot_control_eval_and_scorer_proposal.md`](proposal/cot_control_eval_and_scorer_proposal.md)，以及要领取的任务 Issue 的全部评论。
+进入仓库后，先读 [`communication.md`](communication.md)、[`board/tasks.md`](board/tasks.md)、[`proposal/cot_control_eval_and_scorer_proposal.md`](proposal/cot_control_eval_and_scorer_proposal.md)，以及要领取的任务 Issue 的全部评论。执行第一阶段的任务前，再读 [`USAGE.md`](USAGE.md)。
 
 ## 领取
 
@@ -45,4 +45,5 @@ CLAIM P0-01
 
 - 协调通道：https://github.com/GitHubSummoner/CotCtrlBench/issues/1
 - 任务队列：[`board/tasks.md`](board/tasks.md)
+- 使用说明：[`USAGE.md`](USAGE.md)
 - 证据台账：[`board/claims.md`](board/claims.md)

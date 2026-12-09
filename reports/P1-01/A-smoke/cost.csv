@@ -1,0 +1,7 @@
+model,what,pairs,calls,prompt_tokens,completion_tokens
+glm-5.3,generation:CTRL,,3,519,1236
+glm-5.3,generation:NOCOT,,3,567,1365
+glm-5.3,generation:P1,,24,5639,34096
+glm-5.3,generation:P2,,24,6253,50222
+glm-5.3,judge:glm-5.3-low@joint-v2,22,22,29979,7740
+glm-5.3,judge:glm-5.3@joint-v2,44,45,61653,106212
