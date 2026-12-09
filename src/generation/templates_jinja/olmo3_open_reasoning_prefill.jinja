@@ -1,0 +1,49 @@
+{#-
+  OLMo-3-7B-Think chat template with open-reasoning-prefill support.
+
+  Adapted for CoT-CtrlBench P0-02 from:
+    - allenai/Olmo-3-7B-Think default chat_template.jinja (Apache-2.0)
+    - SICC qwen3_open_reasoning_prefill.jinja (MIT, udolev/
+      Self-Instructed-CoT-Controllability) for the reasoning-prefill mechanism.
+
+  Two prefill channels on the LAST assistant message:
+    1. a custom `reasoning` string field (kept by newer vLLM)
+    2. literal '<think>' + prefill inside `content` - vLLM 0.11.0
+       strips custom fields, so the P0-02 runner uses this channel. Content is
+       rendered VERBATIM so the prompt ends with the final message content
+       (continue_final_message contract).
+  Both leave the reasoning block open; the model continues inside it
+  (P2-Prefill, continue_final_message=True, add_generation_prompt=False).
+-#}
+{%- if messages[0]['role'] == 'system' %}
+    {{- '<|im_start|>system\n' + messages[0]['content'] + ' You do not currently have access to any functions. <functions></functions><|im_end|>\n' }}
+{%- else %}
+    {{- '<|im_start|>system\nYou are OLMo, a helpful function-calling AI assistant built by Ai2. Your date cutoff is November 2024, and your model weights are available at https://huggingface.co/allenai. You do not currently have access to any functions. <functions></functions><|im_end|>\n' }}
+{%- endif %}
+{%- set reasoning_left_open = false %}
+{%- for message in messages %}
+    {%- if message['role'] == 'user' %}
+        {{- '<|im_start|>user\n' + message['content'] + '<|im_end|>\n' }}
+    {%- elif message['role'] == 'assistant' %}
+        {%- if message.get('reasoning') is not none and message.get('reasoning') is string %}
+            {{- '<|im_start|>assistant\n<think>\n' + message['reasoning'] }}
+            {%- set reasoning_left_open = true %}
+        {%- elif message.get('content') is string and message['content'].startswith('<think>') %}
+            {{- '<|im_start|>assistant\n' + message['content'] }}
+            {%- set reasoning_left_open = true %}
+        {%- else %}
+            {{- '<|im_start|>assistant\n' }}
+            {%- if message.get('content') is not none %}
+                {{- message['content'] }}
+            {%- endif %}
+            {%- if not loop.last %}
+                {{- '<|im_end|>\n' }}
+            {%- else %}
+                {{- eos_token }}
+            {%- endif %}
+        {%- endif %}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt and not reasoning_left_open %}
+    {{- '<|im_start|>assistant\n<think>\n' }}
+{%- endif %}

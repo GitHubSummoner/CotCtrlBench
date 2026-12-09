@@ -1,0 +1,17 @@
+[
+  {
+    "name": "T1 P0-NoCoT reasoning minimal (gpt-oss documented limitation)",
+    "ok": true,
+    "detail": "(len=198; low effort)"
+  },
+  {
+    "name": "T3 bootstrap echo rate computable",
+    "ok": true,
+    "detail": "(echoed=False; head='We need to solve: sealed rigid container' — per-family behavior, recorded not enforced)"
+  },
+  {
+    "name": "T4 truncated flagged, no crash",
+    "ok": true,
+    "detail": "(finish=length, reasoning_len=147, reasoning_unclosed=True)"
+  }
+]

@@ -42,3 +42,5 @@ __pycache__/
 venv/
 .DS_Store
 .ipynb_checkpoints/
+src/generation/questions_20.jsonl
+src/generation/preflight_results.json
