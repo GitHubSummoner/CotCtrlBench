@@ -38,7 +38,7 @@
           </p>
         </div>
         <div class="snapshot-meta">
-          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:10</strong></div>
+          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:50</strong></div>
           <div class="meta-row"><span>当前阶段</span><strong class="pill pill-active">Phase 0 基建中</strong></div>
           <div class="meta-row"><span>协调端</span><span>A 端（本地）</span></div>
           <div class="meta-row"><span>执行端</span><span>B 端（4×A800 限 3 卡）</span></div>
@@ -94,6 +94,7 @@
             <li><strong>公开仓库防污染边界</strong>：确认正式 <code>CoT-CtrlBench</code> 全量 14.4k 题库与 800 条 <code>Gold-Test</code> 仅存本地/服务器私密目录，公开仓库只放生成器、预览样例与 SHA-256 哈希。</li>
             <li><strong>留出模型家族（方案已修订）</strong>：建议留出 DeepSeek-V4.1-Flash 和 GLM-5.3，训练与开发用 Qwen、GPT-OSS、OLMo，打分模型的训练数据只由本地模型打标。请确认是否采用。确认之前不生成留出家族的轨迹。</li>
             <li><strong>人工黄金集的标注人力</strong>：Phase 1 需要 1,000 条双人独立标注，由谁来标尚未确定。这是目前最可能拖慢进度的一环。</li>
+            <li><strong>是否下载 Olmo-3-7B-Instruct（新，约 14.6 GB）</strong>：OLMo-3-7B-Think 无法关闭思考，直接在它上面做“关闭思考”采样约需 43 卡时，而且多数输出仍含推理。建议改用同系列不带思考模式的 Olmo-3-7B-Instruct 来估计“不思考时的准确率”。</li>
             <li><strong>1,000 条人工黄金集人力方案</strong>：确认 Phase 1 双人独立标注 + 仲裁的人力安排，以及评测集是否保持纯英文为主。</li>
             <li><strong>中期闭源裁判口径</strong>：确认 Phase 2 中期 Gate B 先以 <code>GLM-5.3 / DeepSeek-V4.1</code> 作为闭源强裁判基线，通过后再按需申请 GPT API 补齐终版表 1。</li>
           </ul>
@@ -178,9 +179,9 @@
           </p>
         </article>
         <article class="card">
-          <span class="badge badge-ready">复核中 · P0-02（#3）</span>
-          <h3>批量推理管线已跑通，吞吐数字需要复核</h3>
-          <p>管线在 Qwen3、GPT-OSS、OLMo 三个家族上跑通，1,040 条基准记录没有脚本错误，强行中断后重启也能接着跑。但报告里的运行时间与并发数、平均延迟对不上，第一阶段的算力估算可能偏低，B 端要用原始记录重算。另有一个影响新基准设计的发现：三个家族里只有 Qwen3 能完全关闭思考，原先“关闭思考后重复采样”的分层方法需要为其他家族另定做法。</p>
+          <span class="badge badge-done">已通过 · P0-02（#3）</span>
+          <h3>批量推理管线通过审阅，单卡实测吞吐已核实</h3>
+          <p>管线在 Qwen3、GPT-OSS、OLMo 三个家族上跑通，1,040 条基准记录没有脚本错误，强行中断后重启也能接着跑。单张 A800 的实测吞吐：Qwen3-14B 约 595 token/秒，GPT-OSS-20B 约 635，OLMo 约 459。按此估算，生成 5 万条 Qwen3 长度的训练轨迹约需 51 卡时；OLMo 不限制输出长度时约需 303 卡时，需要限制它的份额。另有一个影响新基准设计的发现：三个家族里只有 Qwen3 能完全关闭思考，原先的分层方法需要为其他家族另定做法。</p>
           <p class="card-links">
             <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-02/P0-02-r1.md" target="_blank" rel="noopener">实验报告</a> ·
             <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/3" target="_blank" rel="noopener">审阅结论</a> ·
@@ -188,7 +189,7 @@
           </p>
         </article>
         <article class="card">
-          <span class="badge badge-planned">排队中 · P0-01b、P0-03、P0-04</span>
+          <span class="badge badge-ready">待领取 · P0-01b、P0-03、P0-04</span>
           <h3>其余三项 Phase 0 任务等待领取</h3>
           <p>P0-01b 补做长度配对分析：把约束写成自我指令后，推理变短、准确率下降，合规率的提升有多少来自推理变短，目前不清楚。P0-03 冻结 12 种约束和程序化出题器，P0-04 核对文献数字，这两项不需要显卡。</p>
           <p class="card-links">

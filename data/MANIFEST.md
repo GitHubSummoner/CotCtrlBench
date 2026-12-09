@@ -62,5 +62,6 @@
 | Qwen3-14B / 8B / 4B-Instruct-2507 | 本地已有 | 未登记 | — | Qwen | 训练与开发 |
 | GPT-OSS-20B | `openai/gpt-oss-20b` | `6cee5e81` | Apache-2.0 | GPT-OSS | 训练与开发；不支持预填方式 |
 | OLMo-3-7B-Think | `allenai/Olmo-3-7B-Think` | `d97e442d` | Apache-2.0 | OLMo | 训练与开发；推理很长，需要设置输出上限 |
-| DeepSeek-V4.1-Flash | API | — | — | DeepSeek | 拟作为留出家族（待用户确认） |
+| DeepSeek-V4.1-Flash | API，模型 id `deepseek-flash`，接口地址 `https://api.deepseek.com` | 文档标注 DeepSeek-V4.1-Flash-1017 | — | DeepSeek | 拟作为留出家族（待用户确认）。接口检查见 [P0-02-r2](../reports/P0-02/P0-02-r2.md)：默认返回独立的推理内容字段，关闭思考后该字段消失 |
 | GLM-5.3 | API（密钥待配置） | — | — | GLM | 拟作为留出家族（待用户确认） |
+| OLMo-3-7B-Instruct | `allenai/Olmo-3-7B-Instruct`（未下载，约 14.6 GB） | — | Apache-2.0 | OLMo | 用于估计 OLMo-3-7B-Think 不思考时的准确率（下载需用户批准） |
