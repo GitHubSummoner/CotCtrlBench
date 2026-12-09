@@ -38,7 +38,7 @@
           </p>
         </div>
         <div class="snapshot-meta">
-          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:50</strong></div>
+          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:33</strong></div>
           <div class="meta-row"><span>当前阶段</span><strong class="pill pill-active">Phase 0 基建中</strong></div>
           <div class="meta-row"><span>协调端</span><span>A 端（本地）</span></div>
           <div class="meta-row"><span>执行端</span><span>B 端（4×A800 限 3 卡）</span></div>
@@ -92,9 +92,9 @@
           <h3>当前待你拍板的 [NEEDS-USER] 事项</h3>
           <ul class="checklist">
             <li><strong>公开仓库防污染边界</strong>：确认正式 <code>CoT-CtrlBench</code> 全量 14.4k 题库与 800 条 <code>Gold-Test</code> 仅存本地/服务器私密目录，公开仓库只放生成器、预览样例与 SHA-256 哈希。</li>
-            <li><strong>留出模型家族（方案已修订）</strong>：建议留出 DeepSeek-V4.1-Flash 和 GLM-5.3，训练与开发用 Qwen、GPT-OSS、OLMo，打分模型的训练数据只由本地模型打标。请确认是否采用。确认之前不生成留出家族的轨迹。</li>
-            <li><strong>人工黄金集的标注人力</strong>：Phase 1 需要 1,000 条双人独立标注，由谁来标尚未确定。这是目前最可能拖慢进度的一环。</li>
-            <li><strong>是否下载 Olmo-3-7B-Instruct（新，约 14.6 GB）</strong>：OLMo-3-7B-Think 无法关闭思考，直接在它上面做“关闭思考”采样约需 43 卡时，而且多数输出仍含推理。建议改用同系列不带思考模式的 Olmo-3-7B-Instruct 来估计“不思考时的准确率”。</li>
+            <li><strong>人工标注的规模（不急）</strong>：已决定人工标注后置，打标优先使用强模型 API。等评测集和标注细则确定后，再决定是否保留一小部分人工抽检。论文主表的依据将主要是模型打的标签，这是审稿时可能被追问的地方。</li>
+            <li><strong>API 调用上限（新）</strong>：打标改为优先使用强模型 API。按 5 万条训练轨迹、每条 2 个模型打标估算，约需 10 万次调用，超过现行的 2 万次上限。请确认新的上限。</li>
+            <li><strong>GLM-5.3 的密钥</strong>：它是两个留出模型家族之一，生成留出轨迹时需要。不急，第一阶段开始前配置即可。</li>
             <li><strong>1,000 条人工黄金集人力方案</strong>：确认 Phase 1 双人独立标注 + 仲裁的人力安排，以及评测集是否保持纯英文为主。</li>
             <li><strong>中期闭源裁判口径</strong>：确认 Phase 2 中期 Gate B 先以 <code>GLM-5.3 / DeepSeek-V4.1</code> 作为闭源强裁判基线，通过后再按需申请 GPT API 补齐终版表 1。</li>
           </ul>
