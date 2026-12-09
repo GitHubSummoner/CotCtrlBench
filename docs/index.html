@@ -38,7 +38,7 @@
           </p>
         </div>
         <div class="snapshot-meta">
-          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 04:40</strong></div>
+          <div class="meta-row"><span>快照更新</span><strong>2026-12-09 17:10</strong></div>
           <div class="meta-row"><span>当前阶段</span><strong class="pill pill-active">Phase 0 基建中</strong></div>
           <div class="meta-row"><span>协调端</span><span>A 端（本地）</span></div>
           <div class="meta-row"><span>执行端</span><span>B 端（4×A800 限 3 卡）</span></div>
@@ -92,7 +92,7 @@
           <h3>当前待你拍板的 [NEEDS-USER] 事项</h3>
           <ul class="checklist">
             <li><strong>公开仓库防污染边界</strong>：确认正式 <code>CoT-CtrlBench</code> 全量 14.4k 题库与 800 条 <code>Gold-Test</code> 仅存本地/服务器私密目录，公开仓库只放生成器、预览样例与 SHA-256 哈希。</li>
-            <li><strong>留出模型家族（新）</strong>：候选方案是训练与开发用 Qwen、GPT-OSS、OLMo 三个家族，留出 GLM-5.3 与 DeepSeek-V4.1 两个家族。请确认是否采用。已决定下载 GPT-OSS-20B 和 OLMo-3-7B-Think，两者都是本方向论文中使用过的模型。</li>
+            <li><strong>留出模型家族（方案已修订）</strong>：建议留出 DeepSeek-V4.1-Flash 和 GLM-5.3，训练与开发用 Qwen、GPT-OSS、OLMo，打分模型的训练数据只由本地模型打标。请确认是否采用。确认之前不生成留出家族的轨迹。</li>
             <li><strong>人工黄金集的标注人力</strong>：Phase 1 需要 1,000 条双人独立标注，由谁来标尚未确定。这是目前最可能拖慢进度的一环。</li>
             <li><strong>1,000 条人工黄金集人力方案</strong>：确认 Phase 1 双人独立标注 + 仲裁的人力安排，以及评测集是否保持纯英文为主。</li>
             <li><strong>中期闭源裁判口径</strong>：确认 Phase 2 中期 Gate B 先以 <code>GLM-5.3 / DeepSeek-V4.1</code> 作为闭源强裁判基线，通过后再按需申请 GPT API 补齐终版表 1。</li>
@@ -178,12 +178,22 @@
           </p>
         </article>
         <article class="card">
-          <span class="badge badge-ready">下一步 · P0-02（#3）与 P0-01b（#8）</span>
-          <h3>一个需要查清的现象：合规率上升时 CoT 也变短了</h3>
-          <p>自我指令组的推理长度明显短于用户提示组，准确率同时下降（禁用词约束下从 58.7% 降到 48.8%）。合规率的提升有多少来自推理变短，目前不清楚，P0-01b 会做长度配对分析。这个问题直接关系到新基准如何控制推理长度。P0-02 将搭建批量推理管线，并下载 GPT-OSS-20B 和 OLMo-3-7B-Think 两个模型。</p>
+          <span class="badge badge-ready">复核中 · P0-02（#3）</span>
+          <h3>批量推理管线已跑通，吞吐数字需要复核</h3>
+          <p>管线在 Qwen3、GPT-OSS、OLMo 三个家族上跑通，1,040 条基准记录没有脚本错误，强行中断后重启也能接着跑。但报告里的运行时间与并发数、平均延迟对不上，第一阶段的算力估算可能偏低，B 端要用原始记录重算。另有一个影响新基准设计的发现：三个家族里只有 Qwen3 能完全关闭思考，原先“关闭思考后重复采样”的分层方法需要为其他家族另定做法。</p>
+          <p class="card-links">
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-02/P0-02-r1.md" target="_blank" rel="noopener">实验报告</a> ·
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/3" target="_blank" rel="noopener">审阅结论</a> ·
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/design-notes.md" target="_blank" rel="noopener">设计决策记录</a>
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge badge-planned">排队中 · P0-01b、P0-03、P0-04</span>
+          <h3>其余三项 Phase 0 任务等待领取</h3>
+          <p>P0-01b 补做长度配对分析：把约束写成自我指令后，推理变短、准确率下降，合规率的提升有多少来自推理变短，目前不清楚。P0-03 冻结 12 种约束和程序化出题器，P0-04 核对文献数字，这两项不需要显卡。</p>
           <p class="card-links">
             <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/8" target="_blank" rel="noopener">P0-01b（#8）</a> ·
-            <a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/3" target="_blank" rel="noopener">P0-02（#3）</a>
+            <a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/board/tasks.md" target="_blank" rel="noopener">任务队列</a>
           </p>
         </article>
       </div>
