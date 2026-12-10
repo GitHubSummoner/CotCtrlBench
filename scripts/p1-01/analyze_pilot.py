@@ -173,20 +173,34 @@ def main() -> int:
     per_control = defaultdict(lambda: {"CTRL": [], "NOCOT": []})
     for traj in trajectories.values():
         if traj["condition"] in ("CTRL", "NOCOT") and traj["traj_id"] in prog:
-            per_control[(traj["model_tag"], traj["ref_id"])][traj["condition"]].append(prog[traj["traj_id"]]["correct"])
+            label = prog[traj["traj_id"]]
+            per_control[(traj["model_tag"], traj["ref_id"])][traj["condition"]].append({
+                "correct": label["correct"],
+                "truncated": int(bool(label["truncated"])),
+                "completion_tokens": (traj.get("usage") or {}).get("completion_tokens"),
+            })
     groups = defaultdict(list)
     for (model, control_id), values in per_control.items():
         control = controls[control_id]
         groups[(model, control["domain"], control["family"], control["depth"], control["context_variant"])].append(values)
     accuracy = []
     for key, rows in sorted(groups.items()):
-        ctrl = [mean(values["CTRL"]) for values in rows]
-        nocot = [mean(values["NOCOT"]) for values in rows]
+        ctrl = [mean([run["correct"] for run in values["CTRL"]]) for values in rows]
+        nocot = [mean([run["correct"] for run in values["NOCOT"]]) for values in rows]
         need = [int(c == 1 and n is not None and n <= 0.2) for c, n in zip(ctrl, nocot) if c is not None]
+        ctrl_runs = [run for values in rows for run in values["CTRL"]]
         accuracy.append({
             "model": key[0], "domain": key[1], "family": key[2], "depth": key[3], "variant": key[4],
             "n_items": len(rows), "ctrl_acc": mean(ctrl), "nocot_acc": mean(nocot), "cot_necessary_share": mean(need),
+            "n_ctrl_runs": len(ctrl_runs),
+            "ctrl_truncated": mean([run["truncated"] for run in ctrl_runs]),
+            "ctrl_mean_completion_tokens": mean([run["completion_tokens"] for run in ctrl_runs]),
         })
+        if key[1] == "A" and key[2] == "depdag" and (accuracy[-1]["ctrl_acc"] or 1) < 0.80:
+            flags.append(
+                f"Q5 {key[0]} depdag depth {key[3]} {key[4]}: CTRL accuracy {accuracy[-1]['ctrl_acc']} is below 0.80; "
+                "report this family separately (see protocol section 6 item 9)"
+            )
     write_csv(args.out_dir / "accuracy.csv", accuracy)
 
     # ---- Q1 bite -------------------------------------------------------------

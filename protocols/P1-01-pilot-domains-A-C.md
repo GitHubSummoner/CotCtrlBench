@@ -173,6 +173,12 @@ python3 scripts/p1-01/analyze_pilot.py --data-dir data/pilot \
 6. GLM-5.3 是否触发过限额：触发的时间、当时已完成的调用数、等待了多久。
 7. `out/pilot/` 下每个文件的行数和 SHA-256。
 8. 与本协议不一致的地方。没有就写“无”。
+9. **depdag 专项材料**（v1.1 新增）。A 域的 depdag 族对模型明显更难，这一族单独报告：
+   - `accuracy.csv` 里 depdag 每个（深度，变体）行的 `ctrl_acc`、`ctrl_truncated`、`ctrl_mean_completion_tokens`，并与 statemod 同深度的行并排。
+   - 每条答错的 depdag CTRL 轨迹一行：`traj_id`、解析出的答案、标准答案、finish 原因、完成 token 数。
+   - 至少 1 条被截断的 depdag 深度 2 轨迹，贴推理的最后 800 个字符，用来说明它是算不完还是在反复重算。
+   - 一句结论：答错是算术失误，还是题意被误读。A 端已经核对过 8 种常见误读（把 left 和 right 算成顺序更新、a0 与 b0 互换、left 与 right 互换、漏掉 c0、漏掉 c1、系数交叉、c0 与 c1 互换、不取模），没有一种能同时解释 GPT-OSS-20B 在深度 4 的三条错误答案，所以目前判断是算术失误。B 端如果发现某条轨迹明确对应其中一种误读，把 `traj_id` 和原话写出来。
+   - P1、P2、P3 条件下 depdag 的准确率和截断率也要给（`cells.csv` 里按格子看，或在报告里按族汇总），因为 EC 乘了 `correct`，这一族的 EC 会偏低。
 
 ## 7. 验收标准与停止条件
 
@@ -187,9 +193,12 @@ Q1 到 Q4 的判据未达到**不算验收失败**。试点的目的就是找出
 **必须停下并发 `[BLOCKED] P1-01` 的情况：**
 
 - 哈希与 `specs/pilot_manifest.json` 不一致。
-- 某个模型的截断率超过 20%，或 CTRL 准确率在 A 域深度 2 和 4 上低于 0.80（说明服务或解析有问题）。
+- 某个模型的截断率超过 20%。
+- statemod 族或 C 域的 CTRL 准确率低于 0.80。这两处仍然用来发现服务和解析的问题。
 - 裁判输出不能解析为 JSON 的比例超过 5%。
 - API 调用达到 2,000 次。
+
+**depdag 族的 CTRL 准确率低于 0.80 不再是停止条件**（v1.1 修订）。原条款把 A 域深度 2 和 4 整体作为服务自检，GPT-OSS-20B 在 2026-12-10 的运行里 statemod 12/12、C 域 32/32、整体截断 1.2%，说明服务和解析正常，低准确率只出现在 depdag 族。A 端重建试点集后三个哈希一致，并独立重算了 depdag 的标准答案，与 `items.jsonl` 一致。因此 depdag 的低准确率按“这一族对模型更难”处理，写进报告第 6 节第 9 项，不停下。这一修订不改变任何题目、prompt、约束和评分规则。
 
 ## 8. 执行顺序
 
@@ -199,3 +208,4 @@ Q1 到 Q4 的判据未达到**不算验收失败**。试点的目的就是找出
 ## 9. 修订记录
 
 - `v1.0 (2026-12-10)`：初版（A 端）。
+- `v1.1 (2026-12-10)`：第 7 节的停止条件收窄为 statemod 族和 C 域；depdag 族的低准确率改为报告项。第 6 节新增第 9 项 depdag 专项材料。`scripts/p1-01/analyze_pilot.py` 的 `accuracy.csv` 增加 `n_ctrl_runs`、`ctrl_truncated`、`ctrl_mean_completion_tokens` 三列，并对 depdag 的低准确率自动打标记。题目、prompt、约束表、参数池、规则程序和裁判 prompt 都没有改，试点集的三个哈希不变。
