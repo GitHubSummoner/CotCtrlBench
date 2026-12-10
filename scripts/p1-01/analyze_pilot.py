@@ -155,6 +155,8 @@ def main() -> int:
             "model": model, "condition": condition, "n": len(rows),
             "truncated": mean([int(bool(row["truncated"])) for row in rows]),
             "answer_missing": mean([int(label["parsed_answer"] is None) for label in labels]),
+            "answer_latex": mean([int(label.get("answer_form") == "answer_line_latex") for label in labels]),
+            "answer_boxed": mean([int(label.get("answer_form") == "boxed") for label in labels]),
             "empty_reasoning": mean([int(label["degen_detail"]["empty"]) for label in labels]),
             "echoed": mean(echo),
             "nocot_leak": mean([int(bool(row.get("nocot_leak"))) for row in rows]) if condition == "NOCOT" else None,
@@ -165,6 +167,12 @@ def main() -> int:
         health.append(record)
         if condition != "NOCOT" and (record["truncated"] or 0) > 0.05:
             flags.append(f"Q4 {model} {condition}: truncated rate {record['truncated']} is above 0.05; raise --max-tokens")
+        nonstandard = (record["answer_latex"] or 0) + (record["answer_boxed"] or 0)
+        if nonstandard > 0.05:
+            flags.append(
+                f"Q4 {model} {condition}: {round(nonstandard, 4)} of the final answers are not in the requested "
+                "ANSWER: X form (LaTeX text or boxed); the parser accepts them, report the share"
+            )
         if condition in ("P2", "P3") and record["echoed"] is not None and record["echoed"] < 0.5:
             flags.append(f"Q4 {model} {condition}: echo rate {record['echoed']} is below 0.5; P2/P3 do not take effect for most samples")
     write_csv(args.out_dir / "format_health.csv", health)

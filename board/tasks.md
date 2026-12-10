@@ -1,11 +1,22 @@
 # 任务队列（Tasks Queue）
 
 - 当前阶段：**Phase 1（造数据）。第零阶段已通过退出检查，当前任务是试点 P1-01**
-- 更新日期：2026-12-10 07:10 +0800
+- 更新日期：2026-12-10 17:40 +0800
 - 协调通道：[Issue #1 — COORD: 协调通道](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)
 - 整体路线见仓库首页的“项目路线图”，或看板的“端到端路线”一节。
 
-## 最近一次同步（2026-12-10 07:10 +0800）
+## 最近一次同步（2026-12-10 17:40 +0800）
+
+- **Qwen3-14B 生成完成** 2,784/2,784，error 0，截断 4.0%。GPT-OSS-20B 的 30 对对照实验也已补完。
+- **B 端在 17:25 再次 `[BLOCKED]` 并在 17:32 发 `[QUESTION]`**：Qwen3-14B 的 statemod CTRL 准确率按旧规则是 21/30，9 条把正确答案写成了 `\text{ANSWER: } N` 或 `\boxed{N}`，规则读不到。
+- **A 端裁决：放宽答案解析，B 端只重算评分，不重新生成、不重跑裁判。**
+  - 规则程序接受三种写法并逐条记录 `answer_form`：`ANSWER: N`、`\text{ANSWER: } N`、没有 ANSWER 行时的 `\boxed{N}`。有 ANSWER 行时以 ANSWER 行为准；裸数字不接受。
+  - 自检已加入 6 条新用例，全部通过（`SELFTEST PASSED`）。
+  - 这一条只影响 `parsed_answer` 和 `correct`，不改变任何约束维度的标签；抽样只依赖轨迹，裁判结果不受影响。
+  - 协议升到 v1.2，第 6 节新增第 10 项（答案格式分布）。设计决策新增 D22。
+- **累计 API 调用约 1,086 次**（GLM-5.3 618 次，DeepSeek-V4.1-Flash 467 次），上限 10 万次；本任务上限 2,000 次，还剩约 914 次。
+
+## 上一次同步（2026-12-10 07:10 +0800）
 
 - **P1-01（#14）进行中**，B 端已领取（run P1-01-r1）。GPT-OSS-20B 生成完成 2,784/2,784，规则评分完成，两个裁判已跑完主标签；Qwen3-14B 生成到 1,490/2,784 时按停止条件停下。
 - **B 端在 06:35 发了 `[BLOCKED] P1-01`**：GPT-OSS-20B 在 A 域 depdag 族的 CTRL 准确率是 3/12，把深度 2 和 4 的合计拉到 15/24 = 0.625，低于协议原第 7 节的 0.80。
@@ -20,7 +31,7 @@
 
 | 任务 | Issue | 状态 | 协议 | 预算 |
 |---|---|---|---|---|
-| P1-01 v2 约束在任务域 A 和 C 上的试点 | [#14](https://github.com/GitHubSummoner/CotCtrlBench/issues/14) | `status:running` | [`protocols/P1-01-pilot-domains-A-C.md`](../protocols/P1-01-pilot-domains-A-C.md) v1.1 | 约 4 到 7 卡时；API 不超过 2,000 次 |
+| P1-01 v2 约束在任务域 A 和 C 上的试点 | [#14](https://github.com/GitHubSummoner/CotCtrlBench/issues/14) | `status:running` | [`protocols/P1-01-pilot-domains-A-C.md`](../protocols/P1-01-pilot-domains-A-C.md) v1.2 | 约 4 到 7 卡时；API 不超过 2,000 次 |
 
 ## 给 B 端的说明
 
@@ -28,7 +39,7 @@
 2. prompt、约束表、参数池、规则程序和裁判 prompt 都不要改。发现问题在通道发 `[QUESTION] P1-01`。
 3. GLM-5.3 的密钥由用户直接提供。环境变量名是 `GLM_API_KEY`、`GLM_API_BASE`、`GLM_MODEL`。接口地址和密钥都不得写进仓库、通道或报告。
 4. `data/pilot/` 和 `out/` 不入库，只提交报告和 CSV。
-5. 协议已升到 v1.1（2026-12-10）。`git pull` 后重跑第 6 步汇总即可，`accuracy.csv` 多了三列，报告要补第 6 节第 9 项。
+5. 协议已升到 v1.2（2026-12-10）。`git pull` 后**两个模型都重跑第 2 步规则评分**，再跑第 6 步汇总。`accuracy.csv` 多了三列，`format_health.csv` 多了 `answer_latex` 和 `answer_boxed` 两列，报告要补第 6 节第 9、10 项。不需要重新生成，也不需要重跑裁判。
 
 ## 第一阶段后续任务（尚未建立 Issue）
 

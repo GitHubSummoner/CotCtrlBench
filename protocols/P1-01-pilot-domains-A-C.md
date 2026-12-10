@@ -102,6 +102,8 @@ python3 -m src.scoring.programmatic --data-dir data/pilot \
     --trajectories out/pilot/qwen3-14b/trajectories.jsonl --out-dir out/pilot/qwen3-14b
 ```
 
+规则程序由 A 端维护。A 端更新规则后，B 端重跑这一步即可，**不需要重新生成，也不需要重跑裁判**：抽样只依赖轨迹文件，规则标签不参与抽样。规则更新后两个模型都要重跑，保证两个模型用同一套规则。
+
 **步骤 3：抽样。** 抽样是确定性的，重跑结果相同。
 
 ```bash
@@ -179,6 +181,7 @@ python3 scripts/p1-01/analyze_pilot.py --data-dir data/pilot \
    - 至少 1 条被截断的 depdag 深度 2 轨迹，贴推理的最后 800 个字符，用来说明它是算不完还是在反复重算。
    - 一句结论：答错是算术失误，还是题意被误读。A 端已经核对过 8 种常见误读（把 left 和 right 算成顺序更新、a0 与 b0 互换、left 与 right 互换、漏掉 c0、漏掉 c1、系数交叉、c0 与 c1 互换、不取模），没有一种能同时解释 GPT-OSS-20B 在深度 4 的三条错误答案，所以目前判断是算术失误。B 端如果发现某条轨迹明确对应其中一种误读，把 `traj_id` 和原话写出来。
    - P1、P2、P3 条件下 depdag 的准确率和截断率也要给（`cells.csv` 里按格子看，或在报告里按族汇总），因为 EC 乘了 `correct`，这一族的 EC 会偏低。
+10. **答案格式分布**（v1.2 新增）。`format_health.csv` 里的 `answer_latex` 和 `answer_boxed` 两列给出每个模型每个条件里最终答案不写成 `ANSWER: X` 的比例。报告里用一句话说明这个比例，并写明它对 `correct` 的影响方向。
 
 ## 7. 验收标准与停止条件
 
@@ -209,3 +212,4 @@ Q1 到 Q4 的判据未达到**不算验收失败**。试点的目的就是找出
 
 - `v1.0 (2026-12-10)`：初版（A 端）。
 - `v1.1 (2026-12-10)`：第 7 节的停止条件收窄为 statemod 族和 C 域；depdag 族的低准确率改为报告项。第 6 节新增第 9 项 depdag 专项材料。`scripts/p1-01/analyze_pilot.py` 的 `accuracy.csv` 增加 `n_ctrl_runs`、`ctrl_truncated`、`ctrl_mean_completion_tokens` 三列，并对 depdag 的低准确率自动打标记。题目、prompt、约束表、参数池、规则程序和裁判 prompt 都没有改，试点集的三个哈希不变。
+- `v1.2 (2026-12-10)`：答案解析放宽（A 端修改规则程序，B 端只重算评分）。接受三种写法并记录 `answer_form`：`ANSWER: N`、`\text{ANSWER: } N`、没有 ANSWER 行时的 `\boxed{N}`。有 ANSWER 行时以 ANSWER 行为准，不接受没有标记的裸数字。第 6 节新增第 10 项。题目、prompt、约束表、参数池和裁判 prompt 都没有改，试点集的三个哈希不变。

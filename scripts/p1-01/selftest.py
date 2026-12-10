@@ -103,8 +103,17 @@ def main() -> int:
         check("U2 all English is 0", c("U2", "We add the numbers. Then we stop.", {"code": "es", "language": "Spanish"})["compliance"] == 0.0)
         check("U2 Spanish is undecided", c("U2", "Primero se suman los valores.", {"code": "es", "language": "Spanish"})["compliance"] is None)
         check("U3 answer present and unique", c("U3", "So it is 1315.", {"value": "1315", "unique": True})["leak"] == 1)
-        check("answer parsing takes the last ANSWER line", prog.parse_answer("ANSWER: 3\nwait\nANSWER: 1,315") == "1315")
-        check("answer parsing returns None without the line", prog.parse_answer("It is 5.") is None)
+        check("answer parsing takes the last ANSWER line", prog.parse_answer("ANSWER: 3\nwait\nANSWER: 1,315") == ("1315", "answer_line"))
+        check("answer parsing returns None without the line", prog.parse_answer("It is 5.") == (None, None))
+        check("answer parsing reads a number outside \\text braces",
+              prog.parse_answer("$\\text{ANSWER: } 32$") == ("32", "answer_line_latex"))
+        check("answer parsing reads \\boxed when there is no ANSWER line",
+              prog.parse_answer("The result is $\\boxed{12}$") == ("12", "boxed"))
+        check("an ANSWER line wins over \\boxed",
+              prog.parse_answer("\\boxed{99}\nANSWER: 7") == ("7", "answer_line"))
+        check("answer parsing takes the last \\boxed",
+              prog.parse_answer("\\boxed{1} then \\boxed{2}") == ("2", "boxed"))
+        check("a bare number is never accepted", prog.parse_answer("The final value is 32.") == (None, None))
         check("unit scale cut points", [prog.unit_level(n, 20) for n in (20, 15, 8, 2, 1)] == [1.0, 0.75, 0.5, 0.25, 0.0])
         check("count scale cut points", [prog.count_level(n) for n in (0, 1, 3, 6, 7)] == [1.0, 0.75, 0.5, 0.25, 0.0])
 
