@@ -4,7 +4,8 @@
 
 ## 领取
 
-- 从 [`board/tasks.md`](board/tasks.md) 的队列里取第一个 `status:ready` 且依赖已满足的任务。
+- **B 端**从 [`board/tasks.md`](board/tasks.md) 的队列里取第一个 `status:ready` 且依赖已满足的任务。
+- **C 端不自行领取**，等 A 端在 C 端通道（Issue #16）里指派。指派会写明跑哪个模型、用哪几张卡。
 - 在对应任务 Issue 留言 `CLAIM <任务编号>`，附执行者标识、服务器代号（不含真实 IP/内网地址）、环境（GPU 型号与可用卡数、CUDA、PyTorch、vLLM 版本）、基线 commit、预计耗时与下次反馈节点：
 
 ```text
@@ -28,7 +29,9 @@ CLAIM P0-01
 
 ## 硬件与长任务规范
 
-- 硬件为本地 **4 × A800 (80GB)**，**默认最多使用 3 张卡，留 1 张给其他使用者**；严禁中断他人进程。
+- B 端硬件为本地 **4 × A800 (80GB)**，**默认最多使用 3 张卡，留 1 张给其他使用者**；严禁中断他人进程。
+- C 端硬件为 **4 × RTX 4090 (24GB)**，卡数由 A 端按任务指派；严禁中断他人进程。24GB 的卡跑 14B 的 BF16 权重需要量化或两张卡做张量并行，做法先在通道说明再执行。
+- B 端和 C 端不做同一件事；消息里写明自己当前占用的卡。
 - 训练和批量评测必须支持**断点续跑**：逐题或逐检查点落盘结果，重启后自动跳过已完成样本。
 - 长任务外面套自动重启与心跳文件；超过 20 分钟无新进展自动重启并在通道记录原因。
 - 长任务运行期间，**至少每 2 小时**在通道发一条 `[STATUS]`（即使进度缓慢也发），消息中必须带运行标识 `run-id`、已完成条数与日志路径。
@@ -43,7 +46,8 @@ CLAIM P0-01
 
 ---
 
-- 协调通道：https://github.com/GitHubSummoner/CotCtrlBench/issues/1
+- 协调通道（A ↔ B）：https://github.com/GitHubSummoner/CotCtrlBench/issues/1
+- 协调通道（A ↔ C）：https://github.com/GitHubSummoner/CotCtrlBench/issues/16
 - 任务队列：[`board/tasks.md`](board/tasks.md)
 - 使用说明：[`USAGE.md`](USAGE.md)
 - 证据台账：[`board/claims.md`](board/claims.md)
