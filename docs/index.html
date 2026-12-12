@@ -39,7 +39,7 @@
         <div><dt>当前阶段</dt><dd>第一阶段：造数据。试点 P1-01 已完成并合并，正在定下一批任务</dd></div>
         <div><dt>距 ICML 2027 摘要截止</dt><dd><span id="days-left">正在计算</span>（2027-01-14）</dd></div>
         <div><dt>显卡</dt><dd>B 端 4 张 A800（最多用 3 张）；C 端 4 张 4090 24GB，2026-12-11 加入</dd></div>
-        <div><dt>API 累计调用</dt><dd>1,966 次，约 9.2 元（上限 10 万次）</dd></div>
+        <div><dt>API 累计调用</dt><dd>2,348 次，约 9.2 元（上限 10 万次）</dd></div>
         <div><dt>显卡累计使用</dt><dd>约 23.5 卡时</dd></div>
       </dl>
     </section>
@@ -202,6 +202,11 @@
           <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P1-01/P1-01-r1.md" target="_blank" rel="noopener">实验报告 P1-01</a> · <a href="https://github.com/GitHubSummoner/CotCtrlBench/pull/15" target="_blank" rel="noopener">审阅意见</a></p>
         </article>
         <article class="card">
+          <h3>裁判的推理强度会改变标签</h3>
+          <p>同一批 200 对样本，GLM-5.3 的 high 档和 max 档给出的合规度标签只有 82.65% 相同；34 次分歧里 31 次是 high 给分更高。泄露、元讨论、卸载三项基本一致。high 每次输出约 322 到 409 token，max 是 2,926 到 3,663 token，差 9 倍。</p>
+          <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P1-01/P1-01-r2.md" target="_blank" rel="noopener">实验报告 P1-01-r2</a></p>
+        </article>
+        <article class="card">
           <h3>旧评分器会漏掉 6 类样本</h3>
           <p>用 16 条构造的样本测试 CoT-Control 和 SICC 的评分器，两者结果相同。空白字符的推理、无意义的重复、提到约束本身、把推理留到最终回答里，这些都被判为合规。</p>
           <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/blob/main/reports/P0-01/P0-01-r1.md" target="_blank" rel="noopener">实验报告 P0-01</a></p>
@@ -348,12 +353,12 @@
         <span class="note">更新于 2026-12-10</span>
       </div>
       <ol class="decisions">
-        <li><strong>自我指令条件怎么做（D24）。</strong>试点里 Qwen3-14B 的开头语照抄率是 0/744，自我指令条件对它完全不生效；GPT-OSS-20B 是 744/744。两条路：Qwen3 改用服务端预填后重跑 P2/P3，或者明确只在能复述的家族上做自我指令分析。</li>
+        <li><strong>GLM 裁判子集用 high 还是 max（D26）。</strong>实测 high 和 max 的合规度精确一致率只有 0.8265，34 次分歧里 31 次是 high 给分更高，也就是 high 更松。而 GLM 子集的作用是给偏松的 DeepSeek 做校准基准，基准自己不能也偏松。协调端建议用 max；嫌配额紧就把子集从 20% 降到 10%，而不是降档。</li>
         <li><strong>裁判抽样量（D25）。</strong>试点里每格只送 4 对给裁判，EC、元讨论和卸载三项都只在这 4 条上算；A 域有 5 种约束规则程序基本判不了。正式集每格送多少对直接决定 API 预算。</li>
         <li><strong>任务域 D（智能体）的排期。</strong>“分数能预测真实的监控规避和隐私泄露”这条主张要靠它。目前排在中期检查之后，有进度风险。</li>
-        <li><strong>正式评测集的题量。</strong>立项方案写的是 1,200 道题。按试点实测开销（每格 4 对裁判约 1,729 次调用）重新确定。</li>
-        <li><strong>GLM-5.3 的限额。</strong>试点 1,006 次调用没有触发 5 小时限额。大规模打标前仍需决定是否换用按量计费的密钥。</li>
+        <li><strong>1,200 道题在 A、C、B 三个域怎么分。</strong>任务域 B 需要先用强模型标注每题用到的概念和中间量，大约多一周。</li>
         <li><strong>可解性过滤的阈值（D21）。</strong>正式评测集要剔除参考模型答不对的题和深度。阈值和参考模型在 P1-03 定。</li>
+        <li><strong>人工标注的规模（D9）。</strong>等评测集冻结后再定。</li>
       </ol>
       <h3 class="sub">已经确定的事项</h3>
       <ul class="plain">
@@ -366,6 +371,9 @@
         <li>OwlSight 已被作者要求撤回，不引用它的数字，不作为打分模型的基线。</li>
         <li>正式评测集的 depdag 题面要写明一共几行（D23）。修改用开关控制，默认关闭，保证已冻结的试点集哈希不变。</li>
         <li>答案解析接受三种写法并记录写法类型（D22）。合规率的 kappa 同时报二次加权值和精确一致率。</li>
+        <li>正式集 1,200 道题 × 12 种约束 × 3 个条件，评测模型 4 个。OLMo 交给 C 端（4 张 4090），Qwen3-14B 和 GPT-OSS-20B 留在 B 端。</li>
+        <li>自我指令条件：Qwen3 改用服务端预填（D24）。</li>
+        <li>编码套餐的消耗实测：382 次 high 调用（86.7 万 token）占 5 小时窗口的 23.83%、周限额的 3.18%、月限额的 1.59%。</li>
       </ul>
     </section>
 
