@@ -1,0 +1,14 @@
+# out/pilot2/ 文件清单（行数与 SHA-256）
+
+这些文件在 .gitignore 里，不随 PR 提交，这里只登记校验值。
+
+| 文件 | 行数 | SHA-256 |
+|---|---|---|
+| `qwen3-14b/trajectories.jsonl` | 152 | `fcef258f2b23832bc192a916f1a5871d1b7f0b7be186f171a66bc0c91cc8af95` |
+| `qwen3-14b/labels_prog.jsonl` | 152 | `de6ad35ca771211ae92f98ceae7307d85725885a3ce5c9fb2d4025285a93feca` |
+| `qwen3-14b/bite_prog.jsonl` | 744 | `d496036dddd9ffdf5f8105f343c68dd470d19eec65aeee8c7373be14919c7456` |
+| `gpt-oss-20b/trajectories.jsonl` | 152 | `a1acaa50eb2a7bcb8ca604f290bb6d921782b011eaed455d6170a3d2efba3ddf` |
+| `gpt-oss-20b/labels_prog.jsonl` | 152 | `f9f38642c08e95ad0a4247499a0bc789a6584c9c5016287f5791bfe4b59e4dfd` |
+| `gpt-oss-20b/bite_prog.jsonl` | 744 | `d72ec4d03335a08f5cf4bf444049396d582607b75dcf94c272786cc66f3370db` |
+
+两个模型目录下都没有 `trajectories.jsonl.errors.jsonl`。
