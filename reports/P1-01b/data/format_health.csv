@@ -1,0 +1,5 @@
+model,condition,n,truncated,answer_missing,answer_latex,answer_boxed,empty_reasoning,echoed,nocot_leak,mean_words,mean_prompt_tokens,mean_completion_tokens
+gpt-oss-20b,CTRL,92,0.0,0.0,0.0,0.0,0.0,,,354.8913,371.5543,1232.1522
+gpt-oss-20b,P1,60,0.0,0.0,0.0,0.0,0.0,,,579.6,618.4167,2231.9
+qwen3-14b,CTRL,92,0.0109,0.0109,0.2174,0.0109,0.0,,,1535.9239,358.0543,4558.1196
+qwen3-14b,P1,60,0.0,0.0,0.0333,0.0167,0.0,,,2377.9333,636.3667,7207.6

@@ -1,0 +1,5 @@
+model,what,pairs,calls,prompt_tokens,completion_tokens
+gpt-oss-20b,generation:CTRL,,92,34183,113358
+gpt-oss-20b,generation:P1,,60,37105,133914
+qwen3-14b,generation:CTRL,,92,32941,419347
+qwen3-14b,generation:P1,,60,38182,432456
