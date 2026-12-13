@@ -40,7 +40,7 @@
         <div><dt>距 ICML 2027 摘要截止</dt><dd><span id="days-left">正在计算</span>（2027-01-14）</dd></div>
         <div><dt>显卡</dt><dd>B 端 4 张 A800（最多用 3 张）；C 端 4 张 4090 24GB，2026-12-11 加入</dd></div>
         <div><dt>API 累计调用</dt><dd>2,348 次，约 9.2 元（上限 10 万次）</dd></div>
-        <div><dt>显卡累计使用</dt><dd>约 24.5 卡时</dd></div>
+        <div><dt>显卡累计使用</dt><dd>约 25.8 卡时</dd></div>
       </dl>
     </section>
 
@@ -398,7 +398,7 @@
         </article>
         <article class="card">
           <h3>C 端：4 张 4090 24GB</h3>
-          <p>2026-12-11 加入，4 张卡都可长期使用。已承接 OLMo-3-7B-Think：13.6 GiB 权重下载并校验，单卡 22.2 GB 显存，吞吐 205 token/秒，是 A800 的 0.45 倍，瓶颈是 13,456 token 的 KV cache。正在跑正式集的 CTRL 与 NOCOT（四卡分片）。</p>
+          <p>2026-12-11 加入，4 张卡都可长期使用。已承接 OLMo-3-7B-Think：单卡吞吐 228 token/秒（<code>GPU_MEM=0.95</code>，KV 池 15,872 token），是 A800 的 0.5 倍。OLMo 关不掉思考，所以只跑 CTRL；NOCOT 由 Olmo-3-7B-Instruct 代理。正在跑正式集的 CTRL 与 NOCOT（四卡分片）。</p>
           <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/16" target="_blank" rel="noopener">C 端通道</a></p>
         </article>
       </div>
