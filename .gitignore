@@ -45,7 +45,10 @@ venv/
 src/generation/questions_20.jsonl
 src/generation/preflight_results.json
 
-# 试点集明文与全部运行产物只留在本地（哈希登记在 specs/pilot_manifest.json）
+# 试点集与正式集明文、全部运行产物只留在本地（哈希登记在 specs/ 下的清单里）
 data/pilot/
+data/pilot2/
 data/smoke/
+data/formal/
+data/train/
 out/

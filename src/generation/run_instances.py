@@ -180,6 +180,8 @@ def main() -> int:
     parser.add_argument("--request-timeout", type=int, default=1200)
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--max-calls", type=int, default=0, help="stop after this many requests in this run")
+    parser.add_argument("--shard", type=int, default=0, help="with --shards N, run only requests whose plan index %% N == shard")
+    parser.add_argument("--shards", type=int, default=1, help="split the plan into N disjoint shards, one per server instance")
     parser.add_argument("--api-key-env", default="", help="name of the environment variable that holds the key")
     parser.add_argument("--extra-body", default="{}", help="JSON merged into every thinking-on request")
     parser.add_argument("--nocot-extra-body", default="", help="JSON merged into NOCOT requests; default depends on --family")
@@ -196,6 +198,11 @@ def main() -> int:
         return 2
 
     jobs = plan(args)
+    if args.shards > 1:
+        if not 0 <= args.shard < args.shards:
+            parser.error(f"--shard must be in [0, {args.shards})")
+        jobs = [job for index, job in enumerate(jobs) if index % args.shards == args.shard]
+        print(f"[shard] {args.shard}/{args.shards}: {len(jobs)} requests")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     done = {row["traj_id"] for row in read_jsonl(args.out)} if args.out.exists() else set()
     todo = [job for job in jobs if job["traj_id"] not in done]
