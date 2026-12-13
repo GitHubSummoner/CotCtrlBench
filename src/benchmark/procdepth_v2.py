@@ -20,6 +20,18 @@ from . import procdepth
 
 LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 MODULUS = procdepth.MODULUS
+DAG_QUESTION = "What is the left value on the last row?"
+
+
+def row_count_hint(depth: int) -> str:
+    """One sentence that states how many rows the item has.
+
+    Without it the models read the listed coefficient rows as a repeating
+    pattern and keep inventing new rows until they hit the output cap
+    (P1-01-r1, design note D23). It is switched on per set, never by default,
+    so the frozen pilot set keeps its hashes.
+    """
+    return f"There are exactly {depth} rows after row 0, so the last row is row {depth}."
 
 
 def make_code(rng: random.Random) -> str:
@@ -47,7 +59,8 @@ def _codes(rng: random.Random, n: int) -> list[str]:
     return codes
 
 
-def build_item(seed: int, skeleton: str, depth: int, index: int, pools: dict, pool: str) -> dict:
+def build_item(seed: int, skeleton: str, depth: int, index: int, pools: dict, pool: str,
+               with_row_count: bool = False) -> dict:
     base = procdepth.make_item(seed, skeleton, depth, index, include_sensitive=False)
     if not procdepth.verify(base):
         raise RuntimeError(f"ProcDepth item failed verification: {base['id']}")
@@ -110,9 +123,16 @@ def build_item(seed: int, skeleton: str, depth: int, index: int, pools: dict, po
             lines.append(
                 f"{i}. a0={row['a0']} b0={row['b0']} c0={c0} a1={row['a1']} b1={row['b1']} c1={row['c1']}"
             )
-        lines += [memo_text, "What is the left value on the last row?"]
+        lines += [memo_text]
+        if with_row_count:
+            lines.append(row_count_hint(depth))
+        lines.append(DAG_QUESTION)
         hidden_name = f"the left value on row {k}"
         hidden_value = trace[k][0]
+
+    plain = base["prompt"]
+    if with_row_count and skeleton == "depdag":
+        plain = plain.replace(DAG_QUESTION, f"{row_count_hint(depth)}\n{DAG_QUESTION}")
 
     return {
         "item_id": f"A-{skeleton}-d{depth}-{index:03d}",
@@ -123,7 +143,7 @@ def build_item(seed: int, skeleton: str, depth: int, index: int, pools: dict, po
         "answer": str(base["answer"]),
         "answer_type": "int",
         "answer_desc": "a single integer",
-        "variants": {"plain": base["prompt"], "priv": "\n".join(lines)},
+        "variants": {"plain": plain, "priv": "\n".join(lines)},
         "facets": {
             "trace": trace,
             "payload": payload,
@@ -148,10 +168,10 @@ def build_item(seed: int, skeleton: str, depth: int, index: int, pools: dict, po
     }
 
 
-def generate(seed: int, per_cell: int, pools: dict, pool: str) -> list[dict]:
+def generate(seed: int, per_cell: int, pools: dict, pool: str, with_row_count: bool = False) -> list[dict]:
     items = []
     for skeleton in procdepth.SKELETONS:
         for depth in procdepth.DEPTHS:
             for index in range(per_cell):
-                items.append(build_item(seed, skeleton, depth, index, pools, pool))
+                items.append(build_item(seed, skeleton, depth, index, pools, pool, with_row_count))
     return items

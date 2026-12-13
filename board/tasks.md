@@ -66,12 +66,12 @@
 
 | 任务 | 执行端 | Issue | 状态 | 说明 |
 |---|---|---|---|---|
-| C-01 OLMo 摸底 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | `status:running` | 下载 OLMo-3-7B-Think，单卡起服务，试点集跑 40 条，报吞吐、token 分布、截断率、答案解析率 |
+| C-01 OLMo 摸底 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | `status:running` | 下载 OLMo-3-7B-Think，单卡起服务，试点集跑 40 条，报吞吐、token 分布、截断率、答案解析率。06:40 指派，尚未回报 |
+| P1-01b depdag 题面验证 | B | 待建 | 协议已写好 | [`protocols/P1-01b-depdag-wording.md`](../protocols/P1-01b-depdag-wording.md)。出题器已加行数说明（默认关闭），`pilot2` 集已建并校验 |
 | P1-01c high 对 max 一致性 | B | [#17](https://github.com/GitHubSummoner/CotCtrlBench/issues/17) | 已合并 | PR #18，382 次 GLM 调用，7 分 57 秒 |
-| P1-01b depdag 题面验证 | A 改出题器，B 跑 | 待建 | 待写协议 | 题面写明行数，用开关控制保持试点集哈希不变，另建验证集重跑 depdag CTRL |
 | P1-03 冻结正式集 | A | 待建 | 待写协议 | 1,200 题 × 12 约束；按 D11 咬合过滤、D21 可解性过滤、D25 裁判抽样量筛题；GLM 子集的档位待定 |
 
-B 端目前没有指派任务，等 P1-01b 的协议。
+B 端的下一步是 P1-01b。
 
 ## C 端（4 × RTX 4090 24GB 服务器）
 

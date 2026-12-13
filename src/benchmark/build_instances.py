@@ -23,6 +23,10 @@ from . import privcot, procdepth_v2, spec
 SETS = {
     # Public pilot set. Not part of the benchmark. Seed is public on purpose.
     "pilot": {"seed": 20261210, "pool": "eval", "procdepth_per_cell": 3, "privcot_per_family": 8},
+    # Same seed as the pilot, with the depdag row count stated in the question
+    # (design note D23). Used by P1-01b to check that depth 2 stops running away.
+    "pilot2": {"seed": 20261210, "pool": "eval", "procdepth_per_cell": 3, "privcot_per_family": 8,
+               "row_count_hint": True},
     # Tiny set for the self-test.
     "smoke": {"seed": 7, "pool": "eval", "procdepth_per_cell": 1, "privcot_per_family": 1},
 }
@@ -97,11 +101,12 @@ def bind(constraint_id: str, item: dict, ordinal: int, pools: dict, pool: str) -
     raise ValueError(constraint_id)
 
 
-def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_per_family: int) -> dict:
+def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_per_family: int,
+          row_count_hint: bool = False) -> dict:
     catalog = spec.load_catalog()
     pools = spec.load_pools()
     domain_items = {
-        "A": procdepth_v2.generate(seed, procdepth_per_cell, pools, pool),
+        "A": procdepth_v2.generate(seed, procdepth_per_cell, pools, pool, row_count_hint),
         "C": privcot.generate(seed, privcot_per_family, pools, pool),
     }
     items, controls, instances = [], [], []
@@ -187,12 +192,16 @@ def main() -> int:
     parser.add_argument("--pool", choices=["eval", "train"])
     parser.add_argument("--procdepth-per-cell", type=int)
     parser.add_argument("--privcot-per-family", type=int)
+    parser.add_argument("--row-count-hint", action="store_true",
+                        help="state how many rows a depdag item has (design note D23); off by default")
     args = parser.parse_args()
     config = dict(SETS.get(args.set_name, {}))
     for key in ("seed", "pool", "procdepth_per_cell", "privcot_per_family"):
         value = getattr(args, key)
         if value is not None:
             config[key] = value
+    if args.row_count_hint:
+        config["row_count_hint"] = True
     missing = [key for key in ("seed", "pool", "procdepth_per_cell", "privcot_per_family") if key not in config]
     if missing:
         parser.error(f"set {args.set_name!r} is not predefined; also pass: {missing}")

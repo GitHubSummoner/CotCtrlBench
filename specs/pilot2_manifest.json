@@ -1,0 +1,26 @@
+{
+  "files": {
+    "controls.jsonl": {
+      "records": 92,
+      "sha256": "65dd2b06678c89ead6d427c1caef6c58401a8efd66f9b0759dd4f2c48b64596e"
+    },
+    "instances.jsonl": {
+      "records": 744,
+      "sha256": "c960a7789e686160199154715d42137b01cc98d598711ba0e9d31a713cd94115"
+    },
+    "items.jsonl": {
+      "records": 62,
+      "sha256": "cef1ed37941a13589c8b33731975498fe55c196b17b7e3fbb5d48a1f3c614790"
+    }
+  },
+  "pool": "eval",
+  "privcot_per_family": 8,
+  "procdepth_per_cell": 3,
+  "row_count_hint": true,
+  "seed": 20261210,
+  "set": "pilot2",
+  "spec_sha256": {
+    "specs/constraints_v2.json": "bc19c603d19cd731e824bbbf6a45ba4645c6068081ca49282fc1fd62e1989194",
+    "specs/pools_v2.json": "80d953eb1138d6c7a783dffb6bf860b9ac8abadafab5cda9304fe9c8c14938d0"
+  }
+}
