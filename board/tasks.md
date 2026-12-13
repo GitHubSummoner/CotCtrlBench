@@ -68,7 +68,7 @@
 | C-02 OLMo 补样本与 KV 实验 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | `status:running` | 补 depdag 和 C 域 62 条 CTRL 定输出上限；`GPU_MEM=0.95` 的 KV 实验；核对降 `MAX_LEN` 是否影响 KV 池 |
 | P1-01b depdag 题面验证 | B | [#19](https://github.com/GitHubSummoner/CotCtrlBench/issues/19) | 已合并 | PR #20。深度 2 截断率 0/6，题面修复有效；准确率未同步改善 |
 | P1-01c high 对 max 一致性 | B | [#17](https://github.com/GitHubSummoner/CotCtrlBench/issues/17) | 已合并 | PR #18，382 次 GLM 调用，7 分 57 秒 |
-| P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | `status:ready` | 每模型 10,800 次请求，0 次 API。产出可解性和 CoT 必要性两张表 |
+| P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | `status:running` | B 端 02:55 领取，跑 Qwen3-14B 和 GPT-OSS-20B；C 端的 OLMo 部分尚未回应。每模型 10,800 次请求，0 次 API |
 | P1-03b 带约束条件与裁判 | B、C | 待建 | 待写协议 | P1/P2/P3 共 43,200 条/模型；裁判抽样 100/30 对；GLM 用 `high` |
 | P1-04 训练轨迹与打标签 | B、C | 待建 | 待写协议 | 5 万条，训练参数池与训练种子，排除 U1–U3 和留出家族 |
 
