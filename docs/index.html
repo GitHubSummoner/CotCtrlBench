@@ -398,7 +398,7 @@
         </article>
         <article class="card">
           <h3>C 端：4 张 4090 24GB</h3>
-          <p>2026-12-11 加入，可长期使用，承接部分或全部推理任务。通道已建，等 C 端汇报服务器信息后由协调端指派任务。24GB 的卡跑 14B 的 BF16 权重需要量化或两张卡并行。</p>
+          <p>2026-12-11 加入，可长期使用。已承接 OLMo-3-7B-Think：13.6 GiB 权重下载并校验，单卡 22.2 GB 显存，吞吐 205 token/秒，是 A800 的 0.45 倍，瓶颈是 13,456 token 的 KV cache。正在补 depdag 和 C 域样本并做 KV 实验。</p>
           <p><a href="https://github.com/GitHubSummoner/CotCtrlBench/issues/16" target="_blank" rel="noopener">C 端通道</a></p>
         </article>
       </div>

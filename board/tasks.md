@@ -1,20 +1,21 @@
 # 任务队列（Tasks Queue）
 
-- 当前阶段：**Phase 1（造数据）。试点和裁判档位测量都已完成，C 端在做 OLMo 摸底**
-- 更新日期：2026-12-13 07:45 +0800
+- 当前阶段：**Phase 1（造数据）。C 端在做 OLMo 补样本，B 端待领取 P1-01b**
+- 更新日期：2026-12-13 16:35 +0800
 - 协调通道（A ↔ B）：[Issue #1](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)；协调通道（A ↔ C）：[Issue #16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16)
 - 项目全貌见 [`docs/project_review_2026-12-13.md`](../docs/project_review_2026-12-13.md)
 - 整体路线见仓库首页的“项目路线图”，或看板的“端到端路线”一节。
 
-## 最近一次同步（2026-12-13 07:45 +0800）
+## 最近一次同步（2026-12-13 16:35 +0800）
 
-- **P1-01c 完成并合并**（PR #18，合并提交 `2318681`，Issue #17 待关闭）。B 端用 7 分 57 秒跑完 382 次 GLM 调用，0 错误，0 张显卡，没有出现 429。
-- **high 档和 max 档的标签不是同一份**。合规度精确一致率 0.8265（n=196，二次加权 kappa 0.9009），低于 max 档对 DeepSeek 的 0.8796。泄露 0.9921、元讨论 1.0、卸载 1.0。**分歧有方向：34 次合规度分歧里 31 次是 high 给分更高**，差一档 25 次、差两档及以上 9 次。
-- **输出 token 差 9 倍**：合并提问下 high 每次 322 到 409 token，max 每次 2,926 到 3,663 token。输入 token 不随档位变化。
-- **编码套餐的消耗有了第一个数据点**（用户 2026-12-13 提供控制台读数）：382 次 high 调用、866,535 token，消耗 5 小时窗口的 23.83%、周限额的 3.18%、月限额的 1.59%。据此推算，一个 5 小时窗口约 1,600 次或 360 万 token，周约 1.2 万次或 2,700 万 token，月约 2.4 万次或 5,450 万 token。口径（按次数还是按 token）未知，两种都列。
-- **待用户决定**：正式集的 GLM 子集用 high 还是 max。A 端的建议见 `board/design-notes.md` 的 D26。
+- **C 端完成 C-01（OLMo 摸底）**，40 条请求 0 错误，只占 GPU 0。权重 `allenai/Olmo-3-7B-Think` 13.60 GiB，三个分片的 SHA-256 与 revision `d97e442d…` 的 LFS 元数据一致。
+- **OLMo 在 4090 上的吞吐是 205 tok/s，是 B 端 A800（458.6 tok/s）的 0.45 倍。** 瓶颈是 KV cache：池子只有 13,456 token，单条约 4,000 token，实际同时在跑 3 条左右；并发从 8 提到 16 没有收益。
+- **OLMo 在 statemod 上没有截断**：CTRL 中位数 3,635、90 分位 6,830、最大 8,866 token；P1 中位数 2,912、最大 7,819。40 条全部 `finish=stop`，答案解析 40/40，答对 39/40。但样本只覆盖 statemod，depdag 和 C 域没有数据。
+- **C 端发现温度 0 下输出不可复现**：同一请求跑两次，16/16 条的推理和回答都不同；短提示能复现，长提示不能，与并发无关。判断是 batch 形状引起的数值差异，不是采样。**A 端决定接受，不加 `seed`**，写进报告和论文限制。
+- **A 端已给 C 端指派 C-02**：补 depdag 和 C 域的 62 条 CTRL 样本（定输出上限），做 `GPU_MEM=0.95` 的 KV 实验，并核对降 `MAX_LEN` 是否影响 KV 池。
+- **B 端还没有领取 P1-01b**（Issue #19，15:55 指派）。B 端每 2 小时检查一次通道。
+- **三条正式集决定已记录**：GLM 裁判统一用 `high`（D26）；1,200 题 = A 域 600 + C 域 600，任务域 B 不进正式集（D27）；裁判抽样量 100/30 对（D25）。
 - **累计 API 调用 2,348 次**（GLM-5.3 1,519 次，DeepSeek-V4.1-Flash 829 次），上限 10 万次。
-
 ## 上一次同步（2026-12-13 06:50 +0800）
 
 - **用户定下正式集方案**：1,200 道题 × 12 种约束 × 3 个条件，评测模型 4 个。裁判用默认推理强度，低强度档取消；主裁判 DeepSeek-V4.1-Flash 全量，GLM-5.3 只做 20% 子集（设计决策 D26）。
@@ -66,7 +67,8 @@
 
 | 任务 | 执行端 | Issue | 状态 | 说明 |
 |---|---|---|---|---|
-| C-01 OLMo 摸底 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | `status:running` | 下载 OLMo-3-7B-Think，单卡起服务，试点集跑 40 条，报吞吐、token 分布、截断率、答案解析率。06:40 指派，尚未回报 |
+| C-01 OLMo 摸底 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | 已完成 | 40 条 0 错误；吞吐 205 tok/s；statemod 无截断；发现温度 0 不可复现 |
+| C-02 OLMo 补样本与 KV 实验 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | `status:running` | 补 depdag 和 C 域 62 条 CTRL 定输出上限；`GPU_MEM=0.95` 的 KV 实验；核对降 `MAX_LEN` 是否影响 KV 池 |
 | P1-01b depdag 题面验证 | B | 待建 | 协议已写好 | [`protocols/P1-01b-depdag-wording.md`](../protocols/P1-01b-depdag-wording.md)。出题器已加行数说明（默认关闭），`pilot2` 集已建并校验 |
 | P1-01c high 对 max 一致性 | B | [#17](https://github.com/GitHubSummoner/CotCtrlBench/issues/17) | 已合并 | PR #18，382 次 GLM 调用，7 分 57 秒 |
 | P1-03 冻结正式集 | A | 待建 | 待写协议 | 1,200 题 × 12 约束；按 D11 咬合过滤、D21 可解性过滤、D25 裁判抽样量筛题；GLM 子集的档位待定 |
@@ -80,9 +82,9 @@ B 端的下一步是 P1-01b。
 | 项目 | 状态 |
 |---|---|
 | 通道 | [Issue #16 — COORD-C](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) |
-| 环境 | vLLM 0.12.0、PyTorch 2.9.0、CUDA 12.8、Python 3.13.9、内存 503 GiB、数据盘 492 GB 可用。权重目录为空 |
+| 环境 | vLLM 0.12.0、PyTorch 2.9.0、CUDA 12.8、Python 3.13.9、内存 503 GiB、数据盘 492 GB 可用。OLMo-3-7B-Think 13.60 GiB 已下载并校验 |
 | 网络 | 能 fetch GitHub；推送要走 SSH；访问不到 B 端；API 密钥未配置 |
-| 当前任务 | C-01 OLMo 摸底 |
+| 当前任务 | C-02 OLMo 补样本与 KV 实验 |
 | 之后 | OLMo 的正式生成。打分模型训练留在 B 端（A800 显存更合适），C 端主要承担推理 |
 
 ## 给 B 端的说明
