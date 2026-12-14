@@ -64,7 +64,6 @@
 | P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | B 端已合并 | PR #24。Qwen 和 GPT-OSS 各 10,800 条；C 端的 OLMo 部分已跑完，报告待提交 |
 | P1-04 打分模型的训练轨迹 | B、C | [#25](https://github.com/GitHubSummoner/CotCtrlBench/issues/25) | `status:ready` | 每模型 16,740 条（620 题 × 9 约束 × 3 条件），0 次 API。训练集种子 20270228，C4 概念与评测集不重叠 |
 | P1-03b 带约束条件与裁判 | B、C | 待建 | 待写协议 | P1/P2/P3 共 43,200 条/模型；裁判抽样 100/30 对；GLM 用 `high` |
-| P1-04 训练轨迹与打标签 | B、C | 待建 | 待写协议 | 5 万条，训练参数池与训练种子，排除 U1–U3 和留出家族 |
 
 B 端的下一步是 P1-03a。
 
