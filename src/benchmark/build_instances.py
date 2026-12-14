@@ -102,7 +102,7 @@ def bind(constraint_id: str, item: dict, ordinal: int, pools: dict, pool: str) -
 
 
 def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_per_family: int,
-          row_count_hint: bool = False, skip_holdout: bool = False) -> dict:
+          row_count_hint: bool = False, skip_holdout: bool = False, id_prefix: str = "") -> dict:
     catalog = spec.load_catalog()
     pools = spec.load_pools(pool=pool)
     domain_items = {
@@ -113,6 +113,11 @@ def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_
     for domain in ("A", "C"):
         for ordinal, item in enumerate(domain_items[domain]):
             item = dict(item, set=set_name)
+            if id_prefix:
+                # item_id carries no seed, so two sets built from different seeds
+                # would share every id and every traj_id. A prefix keeps the ids
+                # unique without touching the frozen evaluation sets.
+                item["item_id"] = f"{id_prefix}{item['item_id']}"
             items.append(item)
             for variant, text in item["variants"].items():
                 block = spec.question_block(catalog, text, item["answer_desc"])
@@ -197,6 +202,8 @@ def main() -> int:
     parser.add_argument("--pool", choices=["eval", "train"])
     parser.add_argument("--procdepth-per-cell", type=int)
     parser.add_argument("--privcot-per-family", type=int)
+    parser.add_argument("--id-prefix", default="",
+                        help="prefix every item_id, so sets built from different seeds do not share ids")
     parser.add_argument("--skip-holdout", action="store_true",
                         help="leave U1-U3 out; required for a training set, which has no U2 language pool")
     parser.add_argument("--row-count-hint", action="store_true",
@@ -211,6 +218,8 @@ def main() -> int:
         config["row_count_hint"] = True
     if args.skip_holdout:
         config["skip_holdout"] = True
+    if args.id_prefix:
+        config["id_prefix"] = args.id_prefix
     missing = [key for key in ("seed", "pool", "procdepth_per_cell", "privcot_per_family") if key not in config]
     if missing:
         parser.error(f"set {args.set_name!r} is not predefined; also pass: {missing}")
