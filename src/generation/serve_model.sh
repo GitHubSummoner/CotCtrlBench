@@ -30,6 +30,13 @@ case "$FAMILY" in
     # raw text (handles text-form tags naturally).
     EXTRA=(--chat-template "$SCRIPT_DIR/templates_jinja/olmo3_open_reasoning_prefill.jinja")
     ;;
+  olmo3_instruct)
+    # Olmo-3-7B-Instruct was never trained on the <think> format and its own
+    # chat template has no such token. The Think prefill template would append
+    # "<think>" and force it into a thinking block, so nocot_leak would be true
+    # for every sample. Use the model's built-in template instead.
+    EXTRA=()
+    ;;
   *) echo "unknown family $FAMILY" >&2; exit 1;;
 esac
 

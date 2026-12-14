@@ -37,11 +37,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from templates import split_reasoning_text, starts_with_echo, strip_prefill_echo  # noqa: E402
 
 CONDITIONS = ("CTRL", "NOCOT", "P1", "P2", "P3")
-REASONING_TERM = {"qwen3": "reasoning", "olmo3": "reasoning", "api": "reasoning", "gpt_oss": "analysis channel"}
+REASONING_TERM = {"qwen3": "reasoning", "olmo3": "reasoning", "olmo3_instruct": "reasoning",
+                  "api": "reasoning", "gpt_oss": "analysis channel"}
 NOCOT_BODY = {
     "qwen3": {"chat_template_kwargs": {"enable_thinking": False}},
     "gpt_oss": {"reasoning_effort": "low"},
     "olmo3": None,  # the template always opens a thinking block; NOCOT is skipped
+    # Olmo-3-7B-Instruct has no thinking block at all, so NOCOT is exactly what it can do.
+    "olmo3_instruct": {},
     "api": {"reasoning_effort": "low"},  # override with --nocot-extra-body when the provider can switch thinking off
 }
 

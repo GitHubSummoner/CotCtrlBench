@@ -115,12 +115,12 @@ C 端第二部分，Olmo-3-7B-Instruct 跑 NOCOT，同样四卡分片：
 
 ```bash
 for i in 0 1 2 3; do
-  bash src/generation/serve_model.sh $i $((8011+i)) olmo3 <Instruct 权重路径> &
+  bash src/generation/serve_model.sh $i $((8011+i)) olmo3_instruct <Instruct 权重路径> &
 done
 for i in 0 1 2 3; do
   python3 -m src.generation.run_instances \
-      --api-base http://127.0.0.1:$((8011+i))/v1 --model Olmo-3-7B-Instruct --model-tag olmo3-7b-instruct --family olmo3 \
-      --data-dir data/formal --conditions NOCOT --concurrency 8 --nocot-extra-body '{}' \
+      --api-base http://127.0.0.1:$((8011+i))/v1 --model Olmo-3-7B-Instruct --model-tag olmo3-7b-instruct --family olmo3_instruct \
+      --data-dir data/formal --conditions NOCOT --concurrency 8 \
       --shards 4 --shard $i \
       --out out/formal/olmo3-7b-instruct/part$i.jsonl &
 done
@@ -128,7 +128,7 @@ wait
 cat out/formal/olmo3-7b-instruct/part{0,1,2,3}.jsonl > out/formal/olmo3-7b-instruct/trajectories.jsonl
 ```
 
-`--nocot-extra-body '{}'` 是必须的：脚本按家族判断能不能关思考，`olmo3` 家族默认跳过 NOCOT；Instruct 版本身没有思考块，所以传空对象让它照跑。
+**必须用 `--family olmo3_instruct`，不能用 `olmo3`。** `serve_model.sh` 对 `olmo3` 家族一律套 Think 版的 prefill 模板，会在提示末尾补 `<think>`；Instruct 的上游模板全文没有这个标记，套上去等于强行把它推进思考块，9,000 条会全部 `nocot_leak=true`，Q3 还是答不了（C 端 03:50 发现）。A 端已给 `serve_model.sh` 加了 `olmo3_instruct` 家族：不带 `--chat-template`，用模型自带的模板；`run_instances.py` 里该家族的 `NOCOT_BODY` 是空对象，NOCOT 不会被跳过。所以不需要 `--nocot-extra-body`。
 
 **步骤 2：规则评分。** 不需要显卡和网络。
 
@@ -188,4 +188,5 @@ Q1 到 Q5 的判据未达到**不算验收失败**。这一轮的目的就是拿
 ## 7. 修订记录
 
 - `v1.0 (2026-12-14)`：初版（A 端）。
+- `v1.2 (2026-12-14)`：Instruct 的启动改用新家族 `olmo3_instruct`（不带 Think 模板）。`serve_model.sh` 加了 `olmo3_instruct` 分支，`run_instances.py` 的 `REASONING_TERM` 和 `NOCOT_BODY` 加了对应项。题目、prompt、约束表、参数池和规则程序没有改，`formal` 集的三个哈希不变。
 - `v1.1 (2026-12-14)`：OLMo-3-7B-Think 关不掉思考（C 端实测三种请求体都无效），改为只跑 CTRL；NOCOT 由 Olmo-3-7B-Instruct 代理（D3）。OLMo 的输出上限定为 16,384，KV 参数定为 `GPU_MEM=0.95`（C-02 的结论）。题目、prompt、约束表、参数池和规则程序没有改，`formal` 集的三个哈希不变。
