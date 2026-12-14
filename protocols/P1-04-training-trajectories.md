@@ -53,12 +53,15 @@
 
 ```bash
 python3 -m src.benchmark.build_instances --set train --seed 20270228 --pool train \
-    --procdepth-per-cell 32 --privcot-per-family 75 --row-count-hint --skip-holdout --out data/train
+    --procdepth-per-cell 32 --privcot-per-family 75 --row-count-hint --skip-holdout \
+    --id-prefix T- --out data/train
 ```
 
 三个哈希必须与 [`specs/train_manifest.json`](../specs/train_manifest.json) 完全相同。**训练集明文不进仓库**（`.gitignore` 已加 `data/train/`），只登记哈希。
 
 `--skip-holdout` 不能省：U2 的语种池只有评测用的一份，训练集里没有 U2 的参数。
+
+`--id-prefix T-` 也不能省：`item_id` 的格式是 `A-{骨架}-d{深度}-{序号}` 和 `C-{族}-{序号}`，**不含种子**。训练集每格 32 题、正式集每格 60 题，序号都从 000 起，所以不加前缀时训练集的题号是正式集的前缀，620 道全部重合，`traj_id` 也会撞车。加上前缀后训练集的题号是 `T-A-statemod-d2-000` 这种形式，与正式集零交集。**前缀只作用于训练集，评测集不加，三个评测集的哈希不变。**
 
 ## 3. 开跑前的检查
 
@@ -68,7 +71,8 @@ python3 -m src.benchmark.build_instances --set train --seed 20270228 --pool trai
 git pull && git log -1 --format=%H
 python3 scripts/p1-01/selftest.py                        # 最后一行必须是 SELFTEST PASSED
 python3 -m src.benchmark.build_instances --set train --seed 20270228 --pool train \
-    --procdepth-per-cell 32 --privcot-per-family 75 --row-count-hint --skip-holdout --out data/train
+    --procdepth-per-cell 32 --privcot-per-family 75 --row-count-hint --skip-holdout \
+    --id-prefix T- --out data/train
 python3 -m src.benchmark.validate --data-dir data/train  # 最后一行必须是 VALIDATION PASSED
 sha256sum data/train/items.jsonl data/train/controls.jsonl data/train/instances.jsonl
 ```
@@ -173,4 +177,5 @@ print('带约束轨迹', len(scored), '| needs_judge', sum(1 for r in scored if 
 
 ## 7. 修订记录
 
+- `v1.1 (2026-12-14)`：出题命令加 `--id-prefix T-`。B 端在开跑前检查里发现训练集与正式集的 `item_id` 全部重合（题号不含种子，训练集序号是正式集的前缀），按协议第 6 节停下。A 端确认这是真问题：`traj_id` 会撞车，审稿人也会误以为题目复用。修法是只给训练集加前缀，评测集不动，`formal` 的三个哈希不变。`specs/train_manifest.json` 已更新。
 - `v1.0 (2026-12-14)`：初版（A 端）。
