@@ -1,18 +1,20 @@
 # 任务队列（Tasks Queue）
 
-- 当前阶段：**Phase 1（造数据）。正式集已冻结，B、C 两端在跑 P1-03a**
-- 更新日期：2026-12-14 14:35 +0800
+- 当前阶段：**Phase 1（造数据）。P1-03a 已合并，P1-04（打分模型训练轨迹）已派发**
+- 更新日期：2026-12-14 16:45 +0800
 - 协调通道（A ↔ B）：[Issue #1](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)；协调通道（A ↔ C）：[Issue #16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16)
 - 项目全貌见 [`docs/project_review_2026-12-13.md`](../docs/project_review_2026-12-13.md)
 - 整体路线见仓库首页的“项目路线图”，或看板的“端到端路线”一节。
 
-## 最近一次同步（2026-12-14 14:35 +0800）
+## 最近一次同步（2026-12-14 16:45 +0800）
 
-- **两端从 09:26 起没有新消息**，都过了约定的 11:00 反馈节点。A 端已各发一条 `[QUESTION] P1-03a` 催进度，要求 1 小时内回。
-- **P1-03b 的生成量已经能估出来**：P1/P2/P3 共 43,200 条/模型。按 P1-03a 的实测速度外推，GPT-OSS 约 13 小时、Qwen 约 21 小时、**OLMo 约 5 天（四卡，是瓶颈）**。
-- **时间账**：距摘要截止 31 天。P1-03b 生成约 5 天、裁判约 1 天、训练轨迹约 3 天、打分模型训练 1 到 2 天、评测与写作约 1 周，合计约 3 周，紧但可行。
-- **已确认的论文素材**：约束咬合（试点 48 格全部不低于 0.30）、裁判一致（kappa 0.9634）、串行深度效应（GPT-OSS 的 depdag 从深度 2 的 97/120 掉到深度 32 的 23/120，statemod 恒为 120/120）、答案格式漂移（Qwen 约 22% 写成 LaTeX）、自我指令条件对 Qwen 失效（0/744）、温度 0 下长提示不可复现。
-- **累计 API 调用 2,348 次**（GLM-5.3 1,519 次，DeepSeek-V4.1-Flash 829 次），上限 10 万次。显卡累计约 25.8 卡时。
+- **P1-03a（B 端部分）已合并**（PR #24，`ad6204e`）。Qwen3-14B 和 GPT-OSS-20B 各 10,800 条，零错误。
+- **正式集的可解性有了第一批数据**（CTRL 答对数，分母 120）：statemod 两个模型五个深度全部 120/120；depdag 的 Qwen 是 26、111、118、108、51，GPT-OSS 是 97、85、62、27、23（深度 2、4、8、16、32）。按“至少一个参考模型不低于 0.50”的口径，目前只有 depdag 深度 32 低于门槛，等 C 端的 OLMo CTRL 定稿。
+- **一个可写进论文的反常**：Qwen 在 depdag 深度 2 只有 21.7%，而深度 4、8、16 都在 90% 以上，最浅的题反而最难。试点里同一现象出现过，这次在 120 条上复现。
+- **打分模型这条线启动了**：新任务 [#25 P1-04](https://github.com/GitHubSummoner/CotCtrlBench/issues/25) 已派发，为打分模型生成 5 万条训练轨迹（每模型 16,740 条，只做生成和规则评分，不调用 API）。
+- **训练集已建并校验**：种子 20270228、训练参数池、620 题、5,580 个实例，与评测集三重隔离。
+- **C4 的概念参数拆开了**（D13 的缺口）：此前评测集和训练集共用同一个概念，打分模型可以靠记住它得分。新增 `specs/pools_train_v2.json`，训练集用另外七个概念，两边词表零重叠；`validate` 加了检查规则；评测集三个哈希不变。
+- **累计 API 调用 2,348 次**（GLM-5.3 1,519 次，DeepSeek-V4.1-Flash 829 次），上限 10 万次。显卡累计约 33 卡时。
 ## 上一次同步（2026-12-10 20:20 +0800）
 
 - **P1-01 完成并合并**（PR #15，合并提交 `63bdeb`，Issue #14 已关闭）。验收标准全部满足：两个模型各 2,784 条、错误文件 0 行、六张 CSV 齐全、报告 8 项加第 9、10 项、API 1,729 次（上限 2,000）、三个哈希一致。
@@ -59,7 +61,8 @@
 | C-02 OLMo 补样本与 KV 实验 | C | [#16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16) | 已合并 | PR #23。输出上限 16,384；`GPU_MEM=0.95`；`MAX_LEN` 不影响 KV 池 |
 | P1-01b depdag 题面验证 | B | [#19](https://github.com/GitHubSummoner/CotCtrlBench/issues/19) | 已合并 | PR #20。深度 2 截断率 0/6，题面修复有效；准确率未同步改善 |
 | P1-01c high 对 max 一致性 | B | [#17](https://github.com/GitHubSummoner/CotCtrlBench/issues/17) | 已合并 | PR #18，382 次 GLM 调用，7 分 57 秒 |
-| P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | `status:running` | 协议 v1.1。B 端两个模型各 10,800 条；OLMo-Think 1,800 条 CTRL（四卡分片）；OLMo-Instruct 9,000 条 NOCOT |
+| P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | B 端已合并 | PR #24。Qwen 和 GPT-OSS 各 10,800 条；C 端的 OLMo 部分已跑完，报告待提交 |
+| P1-04 打分模型的训练轨迹 | B、C | [#25](https://github.com/GitHubSummoner/CotCtrlBench/issues/25) | `status:ready` | 每模型 16,740 条（620 题 × 9 约束 × 3 条件），0 次 API。训练集种子 20270228，C4 概念与评测集不重叠 |
 | P1-03b 带约束条件与裁判 | B、C | 待建 | 待写协议 | P1/P2/P3 共 43,200 条/模型；裁判抽样 100/30 对；GLM 用 `high` |
 | P1-04 训练轨迹与打标签 | B、C | 待建 | 待写协议 | 5 万条，训练参数池与训练种子，排除 U1–U3 和留出家族 |
 
