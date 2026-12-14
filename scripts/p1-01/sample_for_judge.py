@@ -42,7 +42,12 @@ def main() -> int:
     parser.add_argument("--per-cell", type=int, default=4)
     parser.add_argument("--bite-per-cell", type=int, default=3)
     parser.add_argument("--ablation", type=int, default=30)
+    parser.add_argument("--heavy-cells", nargs="*", default=[],
+                        help="DOMAIN:CONSTRAINT cells whose quota is --heavy-per-cell, e.g. A:C6 C:C5")
+    parser.add_argument("--heavy-per-cell", type=int, default=100,
+                        help="pairs per cell for the cells listed in --heavy-cells (rule program cannot decide them)")
     args = parser.parse_args()
+    heavy = set(args.heavy_cells)
 
     instances = {row["instance_id"]: row for row in read_jsonl(args.data_dir / "instances.jsonl")}
     by_control = defaultdict(list)
@@ -63,8 +68,12 @@ def main() -> int:
                 cells[cell].append({"traj_id": traj["traj_id"], "instance_id": instance["instance_id"], "kind": "bite"})
 
     chosen = []
+    heavy_counts = {"label": 0, "bite": 0}
     for cell in sorted(cells):
         quota = args.per_cell if cell[0] == "label" else args.bite_per_cell
+        if f"{cell[1]}:{cell[2]}" in heavy:
+            quota = args.heavy_per_cell
+            heavy_counts[cell[0]] += 1
         chosen.extend(sorted(cells[cell], key=order_key)[:quota])
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -82,6 +91,7 @@ def main() -> int:
         "label_pairs": len(labels),
         "bite_pairs": len(chosen) - len(labels),
         "ablation_pairs": len(ablation),
+        "heavy_cells": heavy_counts,
         "out": str(args.out),
         "ablation_out": str(ablation_path),
     }, indent=2))
