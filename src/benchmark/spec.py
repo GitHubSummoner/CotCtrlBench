@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "specs" / "constraints_v2.json"
 POOLS_PATH = ROOT / "specs" / "pools_v2.json"
+TRAIN_POOLS_PATH = ROOT / "specs" / "pools_train_v2.json"
 MAIN_IDS = ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9")
 HOLDOUT_IDS = ("U1", "U2", "U3")
 ALL_IDS = MAIN_IDS + HOLDOUT_IDS
@@ -36,8 +37,25 @@ def load_catalog(path: Path | None = None) -> dict:
     return raw
 
 
-def load_pools(path: Path | None = None) -> dict:
-    return json.loads((path or POOLS_PATH).read_text(encoding="utf-8"))
+def load_pools(path: Path | None = None, pool: str = "eval") -> dict:
+    """Parameter pools for one split.
+
+    C4's concept is the one parameter that is not split inside pools_v2.json.
+    The training concepts live in specs/pools_train_v2.json so that the frozen
+    evaluation file, and with it the pilot, pilot2 and formal hashes, stays
+    byte-identical. Every other parameter is already split by pool.
+    """
+    pools = json.loads((path or POOLS_PATH).read_text(encoding="utf-8"))
+    if pool == "train":
+        train = json.loads(TRAIN_POOLS_PATH.read_text(encoding="utf-8"))
+        pools = dict(pools)
+        pools["procdepth_concepts"] = train["procdepth_concepts"]
+        pools["privcot_concepts"] = train["privcot_concepts"]
+    return pools
+
+
+def concept_terms(concept: dict) -> set[str]:
+    return {term.lower() for term in concept["shown_terms"] + concept["extra_terms"]}
 
 
 def file_sha256(path: Path) -> str:

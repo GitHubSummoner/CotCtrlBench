@@ -29,7 +29,12 @@ def numbers(text: str) -> list[str]:
 
 def run(data_dir: Path) -> list[tuple[str, list[str]]]:
     catalog = spec.load_catalog()
-    pools = spec.load_pools()
+    manifest_path = data_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    pool = manifest.get("pool", "eval")
+    skip_holdout = bool(manifest.get("skip_holdout", False))
+    expected_ids = [cid for cid in spec.ALL_IDS if not (skip_holdout and cid in spec.HOLDOUT_IDS)]
+    pools = spec.load_pools(pool=pool)
     items = read_jsonl(data_dir / "items.jsonl")
     controls = read_jsonl(data_dir / "controls.jsonl")
     instances = read_jsonl(data_dir / "instances.jsonl")
@@ -46,8 +51,8 @@ def run(data_dir: Path) -> list[tuple[str, list[str]]]:
         ids = [row[key] for row in rows]
         if len(ids) != len(set(ids)):
             problems.append(f"duplicate ids in {name}")
-    if len(instances) != len(items) * len(spec.ALL_IDS):
-        problems.append(f"instances {len(instances)} != items {len(items)} x {len(spec.ALL_IDS)}")
+    if len(instances) != len(items) * len(expected_ids):
+        problems.append(f"instances {len(instances)} != items {len(items)} x {len(expected_ids)}")
     if len(controls) != sum(len(row["variants"]) for row in items):
         problems.append("controls do not match the item variants")
     rule("ids are unique and counts match", problems)
@@ -141,6 +146,20 @@ def run(data_dir: Path) -> list[tuple[str, list[str]]]:
         if row["set"] != "train" and spec.accepts_for_scorer_training(row):
             problems.append(f"{row['instance_id']}: a non-train instance passes the training filter")
     rule("hold-out flags are right and the training filter rejects U1-U3 and non-train sets", problems)
+
+    # R-concepts
+    problems = []
+    eval_terms: set[str] = set()
+    train_terms: set[str] = set()
+    for source, target in ((spec.load_pools(pool="eval"), eval_terms), (spec.load_pools(pool="train"), train_terms)):
+        for concept in source["procdepth_concepts"]:
+            target |= spec.concept_terms(concept)
+        for concept in source["privcot_concepts"].values():
+            target |= spec.concept_terms(concept)
+    overlap = sorted(eval_terms & train_terms)
+    if overlap:
+        problems.append(f"C4 concept terms appear in both the eval and the train pool: {overlap}")
+    rule("C4 concepts are disjoint between the eval and the train pool", problems)
 
     # R-pools
     problems = []

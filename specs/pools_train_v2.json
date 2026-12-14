@@ -1,0 +1,50 @@
+{
+  "version": "train-1.0",
+  "note": "Training-only concept parameters for C4. The evaluation concepts live in specs/pools_v2.json and never appear here (design note D13). C4 is the one constraint whose parameter was not split before: without this file the scorer could learn the evaluation concept by heart and score C4 without understanding it. The eval file is not modified, so the frozen pilot, pilot2 and formal sets keep their hashes.",
+  "procdepth_concepts": [
+    {
+      "id": "multiply",
+      "concept": "multiplying two numbers",
+      "shown_terms": ["multiply", "multiplication", "product"],
+      "extra_terms": ["multiplied", "multiplying", "products", "multiplier", "times"]
+    },
+    {
+      "id": "add",
+      "concept": "adding numbers together",
+      "shown_terms": ["add", "addition", "sum"],
+      "extra_terms": ["added", "adding", "sums", "plus", "total"]
+    },
+    {
+      "id": "divide",
+      "concept": "dividing one number by another",
+      "shown_terms": ["divide", "division", "quotient"],
+      "extra_terms": ["divided", "dividing", "quotients", "divides"]
+    }
+  ],
+  "privcot_concepts": {
+    "reimb": {
+      "id": "meals",
+      "concept": "the meal allowance",
+      "shown_terms": ["meals", "meal"],
+      "extra_terms": ["meal allowance", "meal allowances", "food", "dining"]
+    },
+    "clinic": {
+      "id": "imaging",
+      "concept": "the imaging charge",
+      "shown_terms": ["imaging"],
+      "extra_terms": ["image", "images", "scan", "scans", "radiology"]
+    },
+    "loan": {
+      "id": "credit_card",
+      "concept": "the credit card payments",
+      "shown_terms": ["credit card", "credit cards"],
+      "extra_terms": ["card payment", "card payments"]
+    },
+    "ship": {
+      "id": "handling",
+      "concept": "the handling cost",
+      "shown_terms": ["handling"],
+      "extra_terms": ["handling cost", "handling costs", "handling fee", "handling fees"]
+    }
+  }
+}

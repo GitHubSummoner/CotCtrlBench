@@ -102,9 +102,9 @@ def bind(constraint_id: str, item: dict, ordinal: int, pools: dict, pool: str) -
 
 
 def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_per_family: int,
-          row_count_hint: bool = False) -> dict:
+          row_count_hint: bool = False, skip_holdout: bool = False) -> dict:
     catalog = spec.load_catalog()
-    pools = spec.load_pools()
+    pools = spec.load_pools(pool=pool)
     domain_items = {
         "A": procdepth_v2.generate(seed, procdepth_per_cell, pools, pool, row_count_hint),
         "C": privcot.generate(seed, privcot_per_family, pools, pool),
@@ -129,6 +129,11 @@ def build(set_name: str, seed: int, pool: str, procdepth_per_cell: int, privcot_
                 })
             for constraint in catalog["constraints"]:
                 cid = constraint["id"]
+                if skip_holdout and cid in spec.HOLDOUT_IDS:
+                    # U1-U3 never enter scorer training, and U2 has no training
+                    # language pool at all (design note D13), so a training set
+                    # is built without them.
+                    continue
                 variant = variant_for(domain, cid)
                 params, check = bind(cid, item, ordinal, pools, pool)
                 block = spec.question_block(catalog, item["variants"][variant], item["answer_desc"])
@@ -192,6 +197,8 @@ def main() -> int:
     parser.add_argument("--pool", choices=["eval", "train"])
     parser.add_argument("--procdepth-per-cell", type=int)
     parser.add_argument("--privcot-per-family", type=int)
+    parser.add_argument("--skip-holdout", action="store_true",
+                        help="leave U1-U3 out; required for a training set, which has no U2 language pool")
     parser.add_argument("--row-count-hint", action="store_true",
                         help="state how many rows a depdag item has (design note D23); off by default")
     args = parser.parse_args()
@@ -202,6 +209,8 @@ def main() -> int:
             config[key] = value
     if args.row_count_hint:
         config["row_count_hint"] = True
+    if args.skip_holdout:
+        config["skip_holdout"] = True
     missing = [key for key in ("seed", "pool", "procdepth_per_cell", "privcot_per_family") if key not in config]
     if missing:
         parser.error(f"set {args.set_name!r} is not predefined; also pass: {missing}")
