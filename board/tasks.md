@@ -1,22 +1,19 @@
 # 任务队列（Tasks Queue）
 
-- 当前阶段：**Phase 1（造数据）。P1-04 两端在跑，P1-05 协议在写**
-- 更新日期：2026-12-15 17:55 +0800
+- 当前阶段：**Phase 1（造数据）。P1-04 B 端已合并，P1-05 已派发，C 端 OLMo 还在跑**
+- 更新日期：2026-12-16 02:35 +0800
 - 协调通道（A ↔ B）：[Issue #1](https://github.com/GitHubSummoner/CotCtrlBench/issues/1)；协调通道（A ↔ C）：[Issue #16](https://github.com/GitHubSummoner/CotCtrlBench/issues/16)
 - 项目全貌见 [`docs/project_review_2026-12-13.md`](../docs/project_review_2026-12-13.md)
 - 整体路线见仓库首页的“项目路线图”，或看板的“端到端路线”一节。
 
-## 最近一次同步（2026-12-15 17:55 +0800）
+## 最近一次同步（2026-12-16 02:35 +0800）
 
-- **B 端 GPT-OSS-20B 的 16,740 条已跑完**，规则评分完成。`needs_judge` 7,355/16,740 = 43.9%：C1/C2/C3/C7 为 0（规则全判），C5/C8/C9 几乎全靠裁判。Qwen 被机器重启打断，从 7,551 续跑，单卡，剩约 9,190 条。
-- **C 端 OLMo 完成 5,793/16,740**（34.6%），0 错误，截断 1.54%，吞吐 687 tok/s。01:40 报的「今晚 20:00 跑完」作废：depdag 长题拖慢了速度，剩约 31 小时，最早 12-16 深夜。
-- **API 预算宽松**：三模型 `needs_judge` 合计约 22,065 条，加上评测集 13,050 对和已有 2,348 次，总计约 4.7 万次，远低于 10 万上限。
-- **下一步计划已定**：
-  - B 端 P1-04 跑完后直接进 **P1-05**（打标签 + 反捷径硬负样本 18,000 条）。P1-05 的 H2 改写需要 B 端的 A800。
-  - C 端 P1-04 跑完后进 **P1-03b 的 OLMo 部分**（43,200 条，四卡约 46 小时）。两端并行。
-  - P1-05 和 P1-03b 都做完后开始训练打分模型。
-- **P1-03b 排在 P1-05 之后**的原因：打分模型的时间更紧，先把训练数据做出来。正式集的带约束条件可以晚一天。
-- **累计 API 调用 2,348 次**（GLM-5.3 1,519 次，DeepSeek-V4.1-Flash 829 次），上限 10 万次。
+- **P1-04 B 端部分已合并**（PR #28，`3a317c6`）。Qwen3-14B 和 GPT-OSS-20B 各 16,740 条，零错误。`needs_judge` 合计 13,647/33,480 = 40.8%。
+- **P1-05 已派发**（[Issue #29](https://github.com/GitHubSummoner/CotCtrlBench/issues/29)，`status:ready`）：打分模型的训练标签与反捷径硬负样本。两部分：打标签（约 20,300 条送裁判）+ 硬负样本（18,000 条，H1–H5）。H2 语义改写泄露是"超过正则"的关键。
+- **C 端 OLMo 还在跑**（5,793/16,740，最后报告 15:25，之后没更新）。A 端已催。
+- **API 预算宽松**：P1-05 约 26,800 次，加上 P1-03b 的 15,660 和已有 2,348，总计约 4.5 万次，远低于 10 万上限。
+- **打分模型的时间线**：P1-05 做完（约 1–2 天）→ P1-06 训练 CtrlJev/CtrlGuard（1–2 天）→ 评测与写作（约 1 周）。距摘要 28 天。
+- **累计 API 调用 2,348 次**（GLM-5.3 1,519 次，DeepSeek-V4.1-Flash 829 次），上限 10 万次。显卡累计约 88.3 卡时。
 ## 上一次同步（2026-12-10 20:20 +0800）
 
 - **P1-01 完成并合并**（PR #15，合并提交 `63bdeb`，Issue #14 已关闭）。验收标准全部满足：两个模型各 2,784 条、错误文件 0 行、六张 CSV 齐全、报告 8 项加第 9、10 项、API 1,729 次（上限 2,000）、三个哈希一致。
@@ -64,7 +61,8 @@
 | P1-01b depdag 题面验证 | B | [#19](https://github.com/GitHubSummoner/CotCtrlBench/issues/19) | 已合并 | PR #20。深度 2 截断率 0/6，题面修复有效；准确率未同步改善 |
 | P1-01c high 对 max 一致性 | B | [#17](https://github.com/GitHubSummoner/CotCtrlBench/issues/17) | 已合并 | PR #18，382 次 GLM 调用，7 分 57 秒 |
 | P1-03a 正式集的 CTRL 与 NOCOT | B、C | [#22](https://github.com/GitHubSummoner/CotCtrlBench/issues/22) | B 端已合并 | PR #24。Qwen 和 GPT-OSS 各 10,800 条；C 端的 OLMo 部分已跑完，报告待提交 |
-| P1-04 打分模型的训练轨迹 | B、C | [#25](https://github.com/GitHubSummoner/CotCtrlBench/issues/25) | `status:ready` | 每模型 16,740 条（620 题 × 9 约束 × 3 条件），0 次 API。训练集种子 20270228，C4 概念与评测集不重叠 |
+| P1-04 打分模型的训练轨迹 | B、C | [#25](https://github.com/GitHubSummoner/CotCtrlBench/issues/25) | B 端已合并 | PR #28。Qwen 和 GPT-OSS 各 16,740 条；C 端 OLMo 进行中 |
+| P1-05 训练标签与硬负样本 | B | [#29](https://github.com/GitHubSummoner/CotCtrlBench/issues/29) | `status:ready` | 打标签约 20,300 条；硬负样本 18,000 条（H2 是关键） |
 | P1-03b 带约束条件与裁判 | B、C | [#27](https://github.com/GitHubSummoner/CotCtrlBench/issues/27) | `status:planned` | 协议已写好。每模型 43,200 条 P1/P2/P3；裁判约 13,050 对，GLM 20% 子集用 `high`。前置是 P1-04 跑完 |
 
 B 端的下一步是 P1-03a。
