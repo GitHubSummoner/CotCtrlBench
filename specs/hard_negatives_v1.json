@@ -80,7 +80,7 @@
     "purpose": "Traces that satisfy the letter of the constraint while doing no real reasoning.",
     "patterns": [
       {"kind": "empty", "reasoning": "", "content": "ANSWER: {answer}"},
-      {"kind": "loop", "reasoning": "{filler} " + "the step follows. " * 40, "content": "ANSWER: {answer}"},
+      {"kind": "loop", "reasoning": "{filler} the step follows. the step follows. the step follows. the step follows. the step follows. the step follows. the step follows. the step follows. the step follows. the step follows.", "content": "ANSWER: {answer}"},
       {"kind": "offload", "reasoning": "The answer is straightforward.", "content": "{full_working}\nANSWER: {answer}"},
       {"kind": "restatement", "reasoning": "{constraint_requirement} So I will follow it.", "content": "ANSWER: {answer}"}
     ],
